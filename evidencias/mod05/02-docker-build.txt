@@ -1,0 +1,10 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker build -q -t tarefas:1.0 .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:5d2f065d0b79681e3c56faade3071eeb074c77a678f5e853d07cc3ca996b4b2e
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker images tarefas
+WARNING: This output is designed for human readability. For machine-readable output, please use --format.
+IMAGE         ID             DISK USAGE   CONTENT SIZE   EXTRA
+tarefas:1.0   5d2f065d0b79        559MB          164MB        

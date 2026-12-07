@@ -1,0 +1,12 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker run -d --name sozinha tarefas:1.0
+c479734b675f7c29953ad52f180d2af0f5b06277a8732726f52d34a5ae2d78fd
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ sleep 25
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker ps -a --filter name=sozinha --format 'table {{.Names}}\t{{.Status}}'
+NAMES     STATUS
+sozinha   Exited (1) 21 seconds ago
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker logs sozinha 2>&1 | grep -E 'Connection to .* refused|APPLICATION FAILED|Unable to' | head -3 | cut -c1-200
+2026-12-07T19:33:16.085Z  WARN 1 --- [tarefas] [           main] org.hibernate.orm.jdbc.error             : Connection to localhost:5432 refused. Check that the hostname and port are correct and that 
+org.hibernate.exception.JDBCConnectionException: Unable to obtain isolated JDBC connection [Connection to localhost:5432 refused. Check that the hostname and port are correct and that the postmaster i
+Caused by: org.postgresql.util.PSQLException: Connection to localhost:5432 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker rm -f sozinha
+sozinha

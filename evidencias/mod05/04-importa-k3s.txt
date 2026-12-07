@@ -1,0 +1,7 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker save tarefas:1.0 -o /tmp/claude-1000/s/942254441257/scratchpad/tarefas-1.0.tar
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ sudo k3s ctr -n k8s.io images import /tmp/claude-1000/s/942254441257/scratchpad/tarefas-1.0.tar
+docker.io/library/tarefas:1.0           	saved	
+application/vnd.oci.image.manifest.v1+json sha256:5d2f065d0b79681e3c56faade3071eeb074c77a678f5e853d07cc3ca996b4b2e
+Importing	elapsed: 4.8 s	total:   0.0 B	(0.0 B/s)	
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ sudo k3s crictl images | grep tarefas
+docker.io/library/tarefas                    1.0                     162d94e6bb3a8       164MB

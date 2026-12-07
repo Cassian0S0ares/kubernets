@@ -1,0 +1,26 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker pull -q eclipse-temurin:21-jre-alpine
+docker.io/library/eclipse-temurin:21-jre-alpine
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker pull -q eclipse-temurin:21-jre
+docker.io/library/eclipse-temurin:21-jre
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker build -q -f /tmp/claude-1000/s/942254441257/scratchpad/Dockerfile.alpine -t tarefas:alpine .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:bc1bfe573507679947f08f5e3b58a7cf54620e269434391aa3b8544f2e66d7ac
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker build -q -f Dockerfile.nao-root -t tarefas:nao-root .
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:2d21840e5be56cddd5ae8e8d7880d578853a8e22e651556dcbe8699dc2639843
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker images --format 'table {{.Repository}}:{{.Tag}}\t{{.Size}}' | grep -E 'REPOSITORY|temurin:21|tarefas'
+REPOSITORY:TAG                  SIZE
+tarefas:nao-root                559MB
+tarefas:alpine                  397MB
+tarefas:1.0-teste               559MB
+tarefas:1.0                     559MB
+eclipse-temurin:21-jre          462MB
+eclipse-temurin:21-jre-alpine   296MB
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker run --rm --entrypoint id tarefas:nao-root
+uid=999(app) gid=999(app) groups=999(app)

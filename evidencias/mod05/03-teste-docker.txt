@@ -1,0 +1,66 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker network create rede
+bd60821f1b80925747bd071a19b9418afd0d6ec01e4acdb58a2e78fdc3e7621a
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker run -d --name pg --network rede -e POSTGRES_USER=tarefas -e POSTGRES_PASSWORD=tarefas -e POSTGRES_DB=tarefas postgres:16-alpine
+Unable to find image 'postgres:16-alpine' locally
+16-alpine: Pulling from library/postgres
+cc382d912eb7: Pulling fs layer
+b9f6a8f632b2: Pulling fs layer
+98e9a0326760: Pulling fs layer
+6cedc56424d1: Pulling fs layer
+47714f1b82c2: Pulling fs layer
+881fc932939e: Pulling fs layer
+8e5860b895ab: Pulling fs layer
+59b353deb50e: Pulling fs layer
+576cb8ef4643: Pulling fs layer
+7a36a4ed4172: Pulling fs layer
+cc382d912eb7: Download complete
+b9f6a8f632b2: Download complete
+98e9a0326760: Download complete
+6cedc56424d1: Download complete
+47714f1b82c2: Download complete
+8e5860b895ab: Download complete
+881fc932939e: Download complete
+7a36a4ed4172: Download complete
+881fc932939e: Pull complete
+59b353deb50e: Download complete
+02682a6b40e8: Download complete
+dada3b93fb98: Download complete
+6cedc56424d1: Pull complete
+59b353deb50e: Pull complete
+cc382d912eb7: Pull complete
+7a36a4ed4172: Pull complete
+576cb8ef4643: Download complete
+576cb8ef4643: Pull complete
+47714f1b82c2: Pull complete
+b9f6a8f632b2: Pull complete
+8e5860b895ab: Pull complete
+98e9a0326760: Pull complete
+Digest: sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+Status: Downloaded newer image for postgres:16-alpine
+a92084b236a561da45d0706d26410b5530afe501169d961f1e922b2cbc919096
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ sleep 15
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker run -d --name app --network rede -p 127.0.0.1:8081:8080 -e DB_URL=jdbc:postgresql://pg:5432/tarefas tarefas:1.0
+7aa4de7b449f8ed0b765346f7f9bb0cb2ad3d8d4b7e8f135242e145de5c0a163
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ sleep 20
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker logs app | tail -8
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-07T19:31:43.151Z  INFO 1 --- [tarefas] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-07T19:31:43.224Z  INFO 1 --- [tarefas] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-07T19:31:43.284Z  INFO 1 --- [tarefas] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-07T19:31:43.664Z  INFO 1 --- [tarefas] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 2 endpoints beneath base path '/actuator'
+2026-12-07T19:31:43.719Z  INFO 1 --- [tarefas] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-07T19:31:43.731Z  INFO 1 --- [tarefas] [           main] com.example.tarefas.TarefasApplication   : Started TarefasApplication in 2.875 seconds (process running for 3.279)
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ curl -s localhost:8081/api/info; echo
+{"mensagem":"Ola do Kubernetes!","pod":"7aa4de7b449f","versao":"1.0"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ curl -s -X POST localhost:8081/api/tarefas -H 'Content-Type: application/json' -d '{"titulo":"Estudar Kubernetes"}'; echo
+{"concluida":false,"id":1,"titulo":"Estudar Kubernetes"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ curl -s localhost:8081/api/tarefas; echo
+[{"concluida":false,"id":1,"titulo":"Estudar Kubernetes"}]
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ curl -s localhost:8081/actuator/health/readiness; echo
+{"status":"UP"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker rm -f app pg
+app
+pg
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas$ docker network rm rede
+rede
