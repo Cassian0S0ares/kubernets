@@ -1,0 +1,48 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get namespaces
+NAME              STATUS   AGE
+atividade         Active   35m
+default           Active   86m
+kube-node-lease   Active   86m
+kube-public       Active   86m
+kube-system       Active   86m
+tarefas           Active   64m
+wordpress         Active   75m
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods -o wide
+NAME                       READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+hello-74f46f9c5b-7k57b     1/1     Running   0          33m   10.42.0.167   cranio-mcr-a520m-dxv3   <none>           <none>
+hello-74f46f9c5b-lqmd2     1/1     Running   0          33m   10.42.0.165   cranio-mcr-a520m-dxv3   <none>           <none>
+hello-74f46f9c5b-ntx67     1/1     Running   0          33m   10.42.0.166   cranio-mcr-a520m-dxv3   <none>           <none>
+postgres-0                 1/1     Running   0          28m   10.42.0.185   cranio-mcr-a520m-dxv3   <none>           <none>
+site-7579f6d4c8-8m8sh      1/1     Running   0          28m   10.42.0.186   cranio-mcr-a520m-dxv3   <none>           <none>
+site-7579f6d4c8-fzrbq      1/1     Running   0          28m   10.42.0.188   cranio-mcr-a520m-dxv3   <none>           <none>
+site-7579f6d4c8-v625w      1/1     Running   0          28m   10.42.0.187   cranio-mcr-a520m-dxv3   <none>           <none>
+tarefas-549cb6b7b5-268hx   1/1     Running   0          25m   10.42.0.198   cranio-mcr-a520m-dxv3   <none>           <none>
+tarefas-549cb6b7b5-8fvlh   1/1     Running   0          25m   10.42.0.200   cranio-mcr-a520m-dxv3   <none>           <none>
+tarefas-549cb6b7b5-nmjsb   1/1     Running   0          25m   10.42.0.199   cranio-mcr-a520m-dxv3   <none>           <none>
+whoami-8f4cfb89f-qr7r2     1/1     Running   0          33m   10.42.0.161   cranio-mcr-a520m-dxv3   <none>           <none>
+whoami-8f4cfb89f-v2zd4     1/1     Running   0          33m   10.42.0.162   cranio-mcr-a520m-dxv3   <none>           <none>
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get svc,ingress,pvc
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/hello      ClusterIP   10.43.124.116   <none>        80/TCP     33m
+service/postgres   ClusterIP   None            <none>        5432/TCP   32m
+service/site       ClusterIP   10.43.76.158    <none>        80/TCP     33m
+service/tarefas    ClusterIP   10.43.112.110   <none>        80/TCP     32m
+service/whoami     ClusterIP   10.43.40.158    <none>        80/TCP     33m
+
+NAME                                             CLASS     HOSTS                                 ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/roteamento-atividade   traefik   site.local,hello.local,whoami.local   192.168.15.8   80      33m
+ingress.networking.k8s.io/tarefas                traefik   tarefas.local                         192.168.15.8   80      32m
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-abc968f8-073e-4522-bf69-48b7f73cfa51   2Gi        RWO            local-path     <unset>                 32m
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ for h in site hello whoami; do echo "== $h.local"; curl -s -H "Host: $h.local" http://localhost/ | grep -m2 -E '<title>|Server name|Hostname'; done
+== site.local
+<title>Welcome to nginx!</title>
+== hello.local
+Server name: hello-74f46f9c5b-7k57b
+== whoami.local
+Hostname: whoami-8f4cfb89f-qr7r2
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -H "Host: tarefas.local" http://localhost/api/info; echo
+{"mensagem":"Ola, atividade do Cassiano!","pod":"tarefas-549cb6b7b5-nmjsb","versao":"1.0"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -H "Host: tarefas.local" http://localhost/api/tarefas; echo
+[{"concluida":false,"id":1,"titulo":"Minha primeira tarefa"},{"concluida":false,"id":2,"titulo":"Concluir a atividade final"}]

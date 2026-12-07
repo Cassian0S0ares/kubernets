@@ -75,7 +75,7 @@ Prints em `prints/atividade/`, saídas em texto em `evidencias/atividade/` e YAM
    manter 3.
 3. A API não guarda estado no Pod (tudo fica no PostgreSQL), então réplicas são intercambiáveis. O WordPress grava
    arquivos em um volume `ReadWriteOnce`, que as cópias precisariam compartilhar.
-4. Problemas encontrados e como foram descobertos:
+4. Problemas encontrados durante o curso (os dois primeiros nos módulos 02 e 06, o terceiro também no bônus 4) e como foram descobertos:
    - `kubectl delete pod $(... -o name)` deu erro, pois o nome já vinha como `pod/...` (mensagem do kubectl).
    - Um rollout para `tarefas:1.0` travou: o status e os Events mostraram tentativa de baixar a imagem da internet;
      o log do K3s mostrou que o kubelet a apagou por disco em 85%.
