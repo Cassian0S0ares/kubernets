@@ -140,26 +140,6 @@ class Doc:
             self.y += fatia * esc + 15
             feito += fatia; parte += 1
 
-    def codigo(self, arquivo):
-        linhas = (RAIZ / "atividade" / arquivo).read_text().rstrip().split("\n")
-        self.cabe(80)
-        def cab(cont=""):
-            self.caixa(M, self.y, LARG, 18, ESCURO, 4)
-            self.escreve(f"<b>{arquivo}</b>{cont}", "Monospace 8.5", M + 9, self.y + 4, cor=(1, 1, 1))
-            self.y += 20
-        cab()
-        for n, linha in enumerate(linhas, 1):
-            if self.y + 10 > H - M:
-                self.nova(); cab(" (continuação)")
-            self.cr.set_source_rgb(*CLARO); self.cr.rectangle(M, self.y, LARG, 9.6); self.cr.fill()
-            self.escreve(f"{n:>3}", "Monospace 7.2", M + 4, self.y, 24, CINZA)
-            m = re.match(r"^(\s*(?:- )?)([\w./-]+)(:)(.*)$", linha)
-            mk = (f'{m[1]}<span foreground="#1d4ed8"><b>{m[2]}</b></span>{m[3]}{html.escape(m[4], quote=False)}'
-                  if m else html.escape(linha, quote=False))
-            self.escreve(mk, "Monospace 7.2", M + 32, self.y, LARG - 36)
-            self.y += 9.6
-        self.y += 12
-
     def diagrama(self):
         passos = [("Cliente", 'curl -H "Host: tarefas.local" http://localhost/api/tarefas'),
                   ("Traefik", "Ingress Controller na porta 80 do nó"),
@@ -193,11 +173,10 @@ class Doc:
             y = 385 + i * 52
             self.escreve(rot, "Sans Bold 7.5", M, y, cor=AZUL)
             self.escreve(html.escape(val), "Sans Bold 14" if i < 2 else "Sans 11", M, y + 13)
-        self.caixa(M, 610, LARG, 140, CLARO, 8)
+        self.caixa(M, 610, LARG, 117, CLARO, 8)
         self.escreve("<b>Conteúdo da entrega</b>", "Sans 11", M + 16, 622)
         for i, t in enumerate(("Respostas às perguntas de todas as etapas",
                                "Evidências pedidas em cada etapa (prints dos comandos)",
-                               "Arquivos YAML finais da pasta atividade (9 arquivos)",
                                "Reflexão final (etapa 7) e os 4 desafios extras")):
             self.escreve(f'<span foreground="#326ce5"><b>{i + 1}</b></span>   {t}', "Sans 9.8", M + 16, 648 + i * 23)
 
@@ -302,9 +281,6 @@ ETAPAS = [
 
 FRASE_25 = ("<b>O que aconteceu no passo 2.5:</b> o Pod novo ficou em ImagePullBackOff porque a imagem não existe, os 3 "
             "antigos continuaram Running e o <tt>rollout undo</tt> voltou para a nginx:1.27-alpine.")
-YAMLS = ["pod-yaml.yaml", "deploy-site.yaml", "site-service.yaml", "hello.yaml", "whoami.yaml",
-         "ingress.yaml", "postgres.yaml", "app.yaml", "app-ingress.yaml"]
-
 def montar(destino, sumario):
     d = Doc(destino, sumario)
     d.capa(); d.nova()
@@ -353,11 +329,7 @@ def montar(destino, sumario):
     d.imagem("bonus-3-memoria", "extra 3: limite de 256Mi")
     d.imagem("bonus-4-senha", "extra 4: troca da senha")
 
-    d.secao("Anexo A", "Arquivos YAML finais da pasta atividade")
-    for arq in YAMLS:
-        d.codigo(arq)
-
-    d.secao("Anexo B", "Estado atual do ambiente")
+    d.secao("Anexo", "Estado atual do ambiente")
     d.texto("Capturado depois de todas as etapas e dos desafios extras. A API está na imagem 1.0 porque o desafio "
             "extra 3 terminou com a reaplicação do app.yaml.", depois=12)
     d.imagem("07-estado-final", "namespaces, Pods, Services, Ingress, PVC e testes das quatro aplicações")
@@ -365,7 +337,7 @@ def montar(destino, sumario):
     return d
 
 with tempfile.NamedTemporaryFile(suffix=".pdf") as rascunho:
-    marcas = montar(rascunho.name, [("", "", 0)] * 11).marcas    # 1a passada: descobre as paginas
+    marcas = montar(rascunho.name, [("", "", 0)] * 10).marcas    # 1a passada: descobre as paginas
 final = montar(str(RAIZ / "entrega/atividade-final.pdf"), marcas)
 print("paginas:", final.pagina, "prints:", final.figura)
 for m in final.marcas: print(*m, sep=" | ")
