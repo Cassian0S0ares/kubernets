@@ -1,0 +1,12 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ sudo systemctl restart k3s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ sleep 20
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get pods -A
+NAMESPACE     NAME                                      READY   STATUS      RESTARTS       AGE
+kube-system   coredns-b665f9f77-vbwbt                   1/1     Running     0              2m43s
+kube-system   helm-install-gateway-api-crd-6xnxp        0/1     Completed   0              2m43s
+kube-system   helm-install-traefik-crd-xjpcq            0/1     Completed   0              2m43s
+kube-system   helm-install-traefik-mbvrp                0/1     Completed   1 (2m9s ago)   2m43s
+kube-system   local-path-provisioner-56c6584955-zdmcc   1/1     Running     0              2m43s
+kube-system   metrics-server-7ff696777f-p5p8t           1/1     Running     0              2m43s
+kube-system   svclb-traefik-4bc99086-2frvh              2/2     Running     0              2m5s
+kube-system   traefik-587fc9b5d6-s2cdt                  1/1     Running     0              2m5s

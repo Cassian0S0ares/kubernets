@@ -1,0 +1,69 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get pods -n kube-system --no-headers | wc -l
+8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get nodes -o wide
+NAME                    STATUS   ROLES           AGE     VERSION        INTERNAL-IP    EXTERNAL-IP   OS-IMAGE          KERNEL-VERSION              CONTAINER-RUNTIME
+cranio-mcr-a520m-dxv3   Ready    control-plane   2m22s   v1.37.3+k3s1   192.168.15.8   <none>        Linux Mint 22.3   6.17.0-23-generic (amd64)   containerd://2.3.7-k3s1
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get pod -n kube-system traefik-587fc9b5d6-s2cdt -o yaml | head -60
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    prometheus.io/path: /metrics
+    prometheus.io/port: "9100"
+    prometheus.io/scrape: "true"
+  creationTimestamp: "2026-12-07T19:13:31Z"
+  generateName: traefik-587fc9b5d6-
+  generation: 1
+  labels:
+    app.kubernetes.io/instance: traefik-kube-system
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/version: 3.7.19
+    helm.sh/chart: traefik-42.4.101_up42.4.1
+    pod-template-hash: 587fc9b5d6
+  name: traefik-587fc9b5d6-s2cdt
+  namespace: kube-system
+  ownerReferences:
+  - apiVersion: apps/v1
+    blockOwnerDeletion: true
+    controller: true
+    kind: ReplicaSet
+    name: traefik-587fc9b5d6
+    uid: 6e7658e8-42ee-4fc1-b9f8-b802d5e5cd78
+  resourceVersion: "836"
+  uid: bc4a4c07-5900-4782-915b-b2e64391bffb
+spec:
+  automountServiceAccountToken: true
+  containers:
+  - args:
+    - --entryPoints.metrics.address=:9100/tcp
+    - --entryPoints.traefik.address=:8080/tcp
+    - --entryPoints.web.address=:8000/tcp
+    - --entryPoints.websecure.address=:8443/tcp
+    - --api.dashboard=true
+    - --ping=true
+    - --metrics.prometheus=true
+    - --metrics.prometheus.entrypoint=metrics
+    - --providers.kubernetescrd
+    - --providers.kubernetescrd.allowEmptyServices=true
+    - --providers.kubernetesingress
+    - --providers.kubernetesingress.allowEmptyServices=true
+    - --providers.kubernetesingress.ingressendpoint.publishedservice=kube-system/traefik
+    - --entryPoints.web.transport.lifeCycle.requestAcceptGraceTimeout=5s
+    - --entryPoints.websecure.http.tls=true
+    - --entryPoints.websecure.transport.lifeCycle.requestAcceptGraceTimeout=5s
+    - --log.level=INFO
+    env:
+    - name: POD_NAME
+      valueFrom:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.name
+    - name: POD_NAMESPACE
+      valueFrom:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get pod -n kube-system traefik-587fc9b5d6-s2cdt -o yaml | grep 'image:'
+    image: rancher/mirrored-library-traefik:3.7.19
+    image: docker.io/rancher/mirrored-library-traefik:3.7.19

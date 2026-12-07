@@ -1,0 +1,14 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get svc -A
+NAMESPACE     NAME             TYPE           CLUSTER-IP     EXTERNAL-IP    PORT(S)                      AGE
+default       kubernetes       ClusterIP      10.43.0.1      <none>         443/TCP                      2m57s
+kube-system   kube-dns         ClusterIP      10.43.0.10     <none>         53/UDP,53/TCP,9153/TCP       2m51s
+kube-system   metrics-server   ClusterIP      10.43.40.3     <none>         443/TCP                      2m50s
+kube-system   traefik          LoadBalancer   10.43.150.88   192.168.15.8   80:30435/TCP,443:31181/TCP   2m9s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ curl -i http://localhost
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: Mon, 07 Dec 2026 19:15:40 GMT
+Content-Length: 19
+
+404 page not found

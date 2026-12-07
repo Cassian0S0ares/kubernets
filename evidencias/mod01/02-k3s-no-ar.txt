@@ -1,0 +1,33 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ systemctl status k3s --no-pager | head -6
+● k3s.service - Lightweight Kubernetes
+     Loaded: loaded (/etc/systemd/system/k3s.service; enabled; preset: enabled)
+     Active: active (running) since Mon 2026-12-07 16:12:47 -03; 1min 12s ago
+       Docs: https://k3s.io
+    Process: 13626 ExecStartPre=/sbin/modprobe br_netfilter (code=exited, status=0/SUCCESS)
+    Process: 13628 ExecStartPre=/sbin/modprobe overlay (code=exited, status=0/SUCCESS)
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ sudo k3s kubectl get nodes
+NAME                    STATUS   ROLES           AGE   VERSION
+cranio-mcr-a520m-dxv3   Ready    control-plane   72s   v1.37.3+k3s1
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get nodes
+NAME                    STATUS   ROLES           AGE   VERSION
+cranio-mcr-a520m-dxv3   Ready    control-plane   72s   v1.37.3+k3s1
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ alias k=kubectl
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get nodes -o wide
+NAME                    STATUS   ROLES           AGE   VERSION        INTERNAL-IP    EXTERNAL-IP   OS-IMAGE          KERNEL-VERSION              CONTAINER-RUNTIME
+cranio-mcr-a520m-dxv3   Ready    control-plane   72s   v1.37.3+k3s1   192.168.15.8   <none>        Linux Mint 22.3   6.17.0-23-generic (amd64)   containerd://2.3.7-k3s1
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get namespaces
+NAME              STATUS   AGE
+default           Active   76s
+kube-node-lease   Active   76s
+kube-public       Active   76s
+kube-system       Active   76s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets$ kubectl get pods -A
+NAMESPACE     NAME                                      READY   STATUS      RESTARTS      AGE
+kube-system   coredns-b665f9f77-vbwbt                   1/1     Running     0             66s
+kube-system   helm-install-gateway-api-crd-6xnxp        0/1     Completed   0             66s
+kube-system   helm-install-traefik-crd-xjpcq            0/1     Completed   0             66s
+kube-system   helm-install-traefik-mbvrp                0/1     Completed   1 (32s ago)   66s
+kube-system   local-path-provisioner-56c6584955-zdmcc   1/1     Running     0             66s
+kube-system   metrics-server-7ff696777f-p5p8t           1/1     Running     0             66s
+kube-system   svclb-traefik-4bc99086-2frvh              2/2     Running     0             28s
+kube-system   traefik-587fc9b5d6-s2cdt                  1/1     Running     0             28s
