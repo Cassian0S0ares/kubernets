@@ -10,7 +10,7 @@ echo "== Portas =="
 ss -tlnp | grep -E ':(80|443|6443) ' || echo "OK: portas 80, 443 e 6443 livres"
 
 echo "== Utilitarios e Docker =="
-apt-get update
+apt-get update || echo "AVISO: algum repositorio de terceiros falhou; seguindo com os demais"
 apt-get install -y git bash-completion curl docker.io
 systemctl enable --now docker
 usermod -aG docker "$SUDO_USER"
