@@ -1,0 +1,31 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl apply -f 03-wordpress.yaml
+persistentvolumeclaim/wordpress-data created
+deployment.apps/wordpress created
+service/wordpress created
+ingress.networking.k8s.io/wordpress created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress rollout status deployment/wordpress --timeout=300s
+Waiting for deployment "wordpress" rollout to finish: 0 of 1 updated replicas are available...
+deployment "wordpress" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress get all,pvc,ingress
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/mariadb-5b44b44c45-4x4p4     1/1     Running   0          88s
+pod/wordpress-84f965d5df-czbw9   1/1     Running   0          29s
+
+NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/mariadb     ClusterIP   10.43.245.164   <none>        3306/TCP   88s
+service/wordpress   ClusterIP   10.43.167.53    <none>        80/TCP     29s
+
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mariadb     1/1     1            1           88s
+deployment.apps/wordpress   1/1     1            1           29s
+
+NAME                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/mariadb-5b44b44c45     1         1         1       88s
+replicaset.apps/wordpress-84f965d5df   1         1         1       29s
+
+NAME                                   STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/mariadb-data     Bound    pvc-68713f35-3dbf-4608-878a-edbfeb2265e8   2Gi        RWO            local-path     <unset>                 88s
+persistentvolumeclaim/wordpress-data   Bound    pvc-69277690-23c0-4776-b616-2b936a785107   2Gi        RWO            local-path     <unset>                 29s
+
+NAME                                  CLASS     HOSTS   ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/wordpress   traefik   *       192.168.15.8   80      29s

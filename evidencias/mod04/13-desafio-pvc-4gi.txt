@@ -1,0 +1,6 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress patch pvc wordpress-data -p '{"spec":{"resources":{"requests":{"storage":"4Gi"}}}}'
+Error from server (Forbidden): persistentvolumeclaims "wordpress-data" is forbidden: only dynamically provisioned pvc can be resized and the storageclass that provisions the pvc must support resize
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress get pvc
+NAME             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+mariadb-data     Bound    pvc-68713f35-3dbf-4608-878a-edbfeb2265e8   2Gi        RWO            local-path     <unset>                 4m11s
+wordpress-data   Bound    pvc-69277690-23c0-4776-b616-2b936a785107   2Gi        RWO            local-path     <unset>                 3m12s

@@ -1,0 +1,25 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress delete deployment wordpress mariadb
+deployment.apps "wordpress" deleted from wordpress namespace
+deployment.apps "mariadb" deleted from wordpress namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress get pvc
+NAME             STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+mariadb-data     Bound    pvc-68713f35-3dbf-4608-878a-edbfeb2265e8   2Gi        RWO            local-path     <unset>                 3m25s
+wordpress-data   Bound    pvc-69277690-23c0-4776-b616-2b936a785107   2Gi        RWO            local-path     <unset>                 2m26s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl apply -f 02-mariadb.yaml
+persistentvolumeclaim/mariadb-data unchanged
+deployment.apps/mariadb created
+service/mariadb unchanged
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl apply -f 03-wordpress.yaml
+persistentvolumeclaim/wordpress-data unchanged
+deployment.apps/wordpress created
+service/wordpress unchanged
+ingress.networking.k8s.io/wordpress unchanged
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress rollout status deployment/mariadb --timeout=300s
+Waiting for deployment "mariadb" rollout to finish: 0 of 1 updated replicas are available...
+deployment "mariadb" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress rollout status deployment/wordpress --timeout=300s
+Waiting for deployment "wordpress" rollout to finish: 0 of 1 updated replicas are available...
+deployment "wordpress" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ sleep 5
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ curl -s http://localhost/ | grep -o "Kubernetes funciona!" | head -1
+Kubernetes funciona!

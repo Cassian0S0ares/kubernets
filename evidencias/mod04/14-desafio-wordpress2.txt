@@ -1,0 +1,32 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl create namespace wordpress2
+namespace/wordpress2 created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress2 create secret generic db-secret --from-literal=root-password='RootSenha123' --from-literal=password='WpSenha123'
+secret/db-secret created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl apply -f /tmp/claude-1000/s/942254441257/scratchpad/wp2/
+configmap/db-config created
+persistentvolumeclaim/mariadb-data created
+deployment.apps/mariadb created
+service/mariadb created
+persistentvolumeclaim/wordpress-data created
+deployment.apps/wordpress created
+service/wordpress created
+ingress.networking.k8s.io/wordpress created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress2 rollout status deployment/mariadb --timeout=300s
+Waiting for deployment "mariadb" rollout to finish: 0 of 1 updated replicas are available...
+deployment "mariadb" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress2 rollout status deployment/wordpress --timeout=300s
+deployment "wordpress" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl get ingress -A
+NAMESPACE    NAME        CLASS     HOSTS   ADDRESS        PORTS   AGE
+wordpress    wordpress   traefik   *       192.168.15.8   80      3m29s
+wordpress2   wordpress   traefik   *       192.168.15.8   80      15s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" http://localhost/; done
+200 
+200 
+200 
+200 
+200 
+200 
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl delete namespace wordpress2
+namespace "wordpress2" deleted

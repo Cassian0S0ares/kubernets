@@ -1,0 +1,7 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl get pv
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                      STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-68713f35-3dbf-4608-878a-edbfeb2265e8   2Gi        RWO            Delete           Bound    wordpress/mariadb-data     local-path     <unset>                          3m15s
+pvc-69277690-23c0-4776-b616-2b936a785107   2Gi        RWO            Delete           Bound    wordpress/wordpress-data   local-path     <unset>                          2m20s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ sudo ls /var/lib/rancher/k3s/storage/
+pvc-68713f35-3dbf-4608-878a-edbfeb2265e8_wordpress_mariadb-data
+pvc-69277690-23c0-4776-b616-2b936a785107_wordpress_wordpress-data

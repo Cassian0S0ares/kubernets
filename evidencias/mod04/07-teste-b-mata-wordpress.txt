@@ -1,0 +1,11 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress delete pod -l app=wordpress
+pod "wordpress-84f965d5df-czbw9" deleted from wordpress namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress rollout status deployment/wordpress --timeout=300s
+Waiting for deployment "wordpress" rollout to finish: 0 of 1 updated replicas are available...
+deployment "wordpress" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ kubectl -n wordpress get pods
+NAME                         READY   STATUS    RESTARTS   AGE
+mariadb-5b44b44c45-kr26z     1/1     Running   0          79s
+wordpress-84f965d5df-l7xjz   1/1     Running   0          12s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/wordpress$ curl -s -o /dev/null -w "%{http_code} %{content_type}\n" http://localhost/wp-content/uploads/2026/12/k8s.png
+200 image/png
