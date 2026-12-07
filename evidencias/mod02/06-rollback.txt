@@ -1,0 +1,30 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl set image deployment/web nginx=nginx:1.99-nao-existe
+deployment.apps/web image updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 20
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods
+NAME                   READY   STATUS             RESTARTS   AGE
+web-6bd858c6f9-bvdcq   1/1     Running            0          24s
+web-6bd858c6f9-khmbv   1/1     Running            0          25s
+web-6bd858c6f9-rt87v   1/1     Running            0          22s
+web-f5879c76d-sp86j    0/1     ImagePullBackOff   0          21s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl rollout status deployment/web --timeout=20s
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl describe pod $(kubectl get pods -l app=web --no-headers | awk '$2=="0/1"{print $1}') | grep -A12 '^Events'
+Events:
+  Type     Reason     Age                From               Message
+  ----     ------     ----               ----               -------
+  Normal   Scheduled  40s                default-scheduler  Successfully assigned aula/web-f5879c76d-sp86j to cranio-mcr-a520m-dxv3
+  Normal   BackOff    12s (x2 over 38s)  kubelet            spec.containers{nginx}: Back-off pulling image "nginx:1.99-nao-existe"
+  Warning  Failed     12s (x2 over 38s)  kubelet            spec.containers{nginx}: Error: ImagePullBackOff
+  Normal   Pulling    1s (x3 over 39s)   kubelet            spec.containers{nginx}: Pulling image "nginx:1.99-nao-existe"
+  Warning  Failed     0s (x3 over 38s)   kubelet            spec.containers{nginx}: Failed to pull image "nginx:1.99-nao-existe": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/nginx:1.99-nao-existe": failed to resolve reference "docker.io/library/nginx:1.99-nao-existe": docker.io/library/nginx:1.99-nao-existe: not found
+  Warning  Failed     0s (x3 over 38s)   kubelet            spec.containers{nginx}: Error: ErrImagePull
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl rollout undo deployment/web
+Warning: resource deployments/web was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/web rolled back
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl rollout status deployment/web --timeout=120s
+deployment "web" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get deployment web -o wide
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES              SELECTOR
+web    3/3     3            3           68s   nginx        nginx:1.27-alpine   app=web

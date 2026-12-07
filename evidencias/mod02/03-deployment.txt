@@ -1,0 +1,38 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ cat deploy.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.25-alpine
+        ports:
+        - containerPort: 80
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl apply -f deploy.yaml
+deployment.apps/web created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl rollout status deployment/web --timeout=120s
+Waiting for deployment "web" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "web" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "web" rollout to finish: 2 of 3 updated replicas are available...
+deployment "web" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get deployment,replicaset,pods
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/web   3/3     3            3           15s
+
+NAME                             DESIRED   CURRENT   READY   AGE
+replicaset.apps/web-65878c78cc   3         3         3       15s
+
+NAME                       READY   STATUS    RESTARTS   AGE
+pod/web-65878c78cc-7nb5g   1/1     Running   0          15s
+pod/web-65878c78cc-ttgwq   1/1     Running   0          15s
+pod/web-65878c78cc-xddg6   1/1     Running   0          15s

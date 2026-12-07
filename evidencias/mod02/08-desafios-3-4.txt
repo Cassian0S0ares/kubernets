@@ -1,0 +1,25 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl delete rs web-65878c78cc
+replicaset.apps "web-65878c78cc" deleted from aula namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 10
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get rs,pods -l app=web
+NAME                             DESIRED   CURRENT   READY   AGE
+replicaset.apps/web-65878c78cc   3         3         3       10s
+replicaset.apps/web-6bd858c6f9   0         0         0       71s
+replicaset.apps/web-f5879c76d    0         0         0       65s
+
+NAME                       READY   STATUS    RESTARTS   AGE
+pod/web-65878c78cc-k9hgl   1/1     Running   0          10s
+pod/web-65878c78cc-wtd6c   1/1     Running   0          10s
+pod/web-65878c78cc-xh5sl   1/1     Running   0          10s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ KUBE_EDITOR="sed -i 's/^  replicas: 3/  replicas: 5/'" kubectl edit deployment web
+deployment.apps/web edited
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get deployment web
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+web    5/5     5            5           2m2s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl apply -f deploy.yaml
+deployment.apps/web configured
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 10
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get deployment web -o wide
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES              SELECTOR
+web    3/3     3            3           2m12s   nginx        nginx:1.25-alpine   app=web

@@ -1,0 +1,33 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods
+NAME                   READY   STATUS    RESTARTS   AGE
+web-65878c78cc-787cc   1/1     Running   0          3s
+web-65878c78cc-9v84v   1/1     Running   0          3s
+web-65878c78cc-pvvkx   1/1     Running   0          3s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl delete $(kubectl get pods -l app=web -o name | head -1) --wait=false
+pod "web-65878c78cc-787cc" deleted from aula namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 2
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods
+NAME                   READY   STATUS              RESTARTS   AGE
+web-65878c78cc-787cc   1/1     Terminating         0          5s
+web-65878c78cc-9v84v   1/1     Running             0          5s
+web-65878c78cc-lkcxj   0/1     ContainerCreating   0          2s
+web-65878c78cc-pvvkx   1/1     Running             0          5s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl scale deployment web --replicas=6
+deployment.apps/web scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods
+NAME                   READY   STATUS    RESTARTS   AGE
+web-65878c78cc-8tdz4   1/1     Running   0          8s
+web-65878c78cc-9v84v   1/1     Running   0          14s
+web-65878c78cc-lkcxj   1/1     Running   0          11s
+web-65878c78cc-mvqv5   1/1     Running   0          8s
+web-65878c78cc-n6s2z   1/1     Running   0          8s
+web-65878c78cc-pvvkx   1/1     Running   0          14s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl scale deployment web --replicas=3
+deployment.apps/web scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods
+NAME                   READY   STATUS    RESTARTS   AGE
+web-65878c78cc-9v84v   1/1     Running   0          22s
+web-65878c78cc-lkcxj   1/1     Running   0          19s
+web-65878c78cc-pvvkx   1/1     Running   0          22s

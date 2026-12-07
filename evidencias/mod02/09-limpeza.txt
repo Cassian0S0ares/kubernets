@@ -1,0 +1,6 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl delete deployment web api
+deployment.apps "web" deleted from aula namespace
+deployment.apps "api" deleted from aula namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 10
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods
+No resources found in aula namespace.

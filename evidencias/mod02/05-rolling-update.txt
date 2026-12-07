@@ -1,0 +1,34 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl annotate deployment web kubernetes.io/change-cause="nginx 1.25 -> 1.27"
+deployment.apps/web annotated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl set image deployment/web nginx=nginx:1.27-alpine
+deployment.apps/web image updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl rollout status deployment/web --timeout=120s
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+deployment "web" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get deployment web -o wide
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES              SELECTOR
+web    3/3     3            3           47s   nginx        nginx:1.27-alpine   app=web
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl rollout history deployment/web
+deployment.apps/web 
+REVISION  CHANGE-CAUSE
+1         nginx 1.25 -> 1.27
+2         nginx 1.25 -> 1.27
+
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get rs
+NAME             DESIRED   CURRENT   READY   AGE
+web-65878c78cc   0         0         0       47s
+web-6bd858c6f9   3         3         3       5s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl describe deployment web | grep -i -A1 strategy
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:

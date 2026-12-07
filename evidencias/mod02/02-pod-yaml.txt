@@ -1,0 +1,28 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ cat pod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web-yaml
+  labels:
+    app: web
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.27-alpine
+    ports:
+    - containerPort: 80
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl apply -f pod.yaml
+pod/web-yaml created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl wait --for=condition=Ready pod/web-yaml --timeout=120s
+pod/web-yaml condition met
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods
+NAME       READY   STATUS    RESTARTS   AGE
+web        1/1     Running   0          15s
+web-yaml   1/1     Running   0          1s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl delete pod web-yaml
+pod "web-yaml" deleted from aula namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods
+NAME   READY   STATUS    RESTARTS   AGE
+web    1/1     Running   0          19s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl delete pod web
+pod "web" deleted from aula namespace
