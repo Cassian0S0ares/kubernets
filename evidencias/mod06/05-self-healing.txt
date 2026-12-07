@@ -1,0 +1,18 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ ( while true; do curl -s -o /dev/null -w "%{http_code} " localhost/api/info; sleep 0.5; done ) > /tmp/claude-1000/s/942254441257/scratchpad/loop.txt & LOOP=$!
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas delete pod -l app=tarefas --wait=false
+pod "tarefas-57cdf7f749-mnnhq" deleted from tarefas namespace
+pod "tarefas-57cdf7f749-qxqgl" deleted from tarefas namespace
+pod "tarefas-57cdf7f749-w7zjx" deleted from tarefas namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 40
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kill $LOOP; wait $LOOP 2>/dev/null
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ fold -w 96 /tmp/claude-1000/s/942254441257/scratchpad/loop.txt; echo
+200 502 503 503 503 503 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+200 
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+postgres-0                 1/1     Running   0          14m
+tarefas-57cdf7f749-8bmsm   1/1     Running   0          40s
+tarefas-57cdf7f749-sx85h   1/1     Running   0          40s
+tarefas-57cdf7f749-t7knc   1/1     Running   0          40s

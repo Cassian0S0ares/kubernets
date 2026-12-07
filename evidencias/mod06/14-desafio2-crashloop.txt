@@ -1,0 +1,33 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ grep -n 'System.exit' /tmp/claude-1000/s/942254441257/scratchpad/bug/src/main/java/com/example/tarefas/TarefasApplication.java
+10:		System.exit(1);
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ docker build -q -t tarefas:bug /tmp/claude-1000/s/942254441257/scratchpad/bug > /dev/null
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ docker save tarefas:bug -o /tmp/claude-1000/s/942254441257/scratchpad/bug.tar
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sudo k3s ctr -n k8s.io images import /tmp/claude-1000/s/942254441257/scratchpad/bug.tar > /dev/null
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas set image deployment/tarefas tarefas=tarefas:bug
+deployment.apps/tarefas image updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 45
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get pods -l app=tarefas
+NAME                       READY   STATUS    RESTARTS      AGE
+tarefas-59776bf67-vrhdj    0/1     Error     3 (31s ago)   45s
+tarefas-65f769dcf8-4tctg   1/1     Running   0             2m32s
+tarefas-65f769dcf8-l9lnw   1/1     Running   0             2m32s
+tarefas-65f769dcf8-wxkrz   1/1     Running   0             2m32s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ POD=$(kubectl -n tarefas get pods -l app=tarefas --no-headers | awk '$2=="0/1"{print $1; exit}')
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas logs $POD --previous
+unable to retrieve container logs for containerd://85e53d5dd70f9d656f88e286a59b478d2682e7662688cfa385982e7fee78fd1ecranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas describe pod $POD | grep -A6 'Last State'
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    1
+      Started:      Mon, 07 Dec 2026 16:59:57 -0300
+      Finished:     Mon, 07 Dec 2026 16:59:57 -0300
+    Ready:          False
+    Restart Count:  3
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout undo deployment/tarefas
+Warning: resource deployments/tarefas was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/tarefas rolled back
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout status deployment/tarefas --timeout=300s
+deployment "tarefas" successfully rolled out

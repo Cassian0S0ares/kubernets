@@ -1,0 +1,17 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas scale statefulset postgres --replicas=0
+statefulset.apps/postgres scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 10
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get pods
+NAME                      READY   STATUS    RESTARTS   AGE
+tarefas-78f5456c4-dvqh5   1/1     Running   0          31s
+tarefas-78f5456c4-kzfld   1/1     Running   0          25s
+tarefas-78f5456c4-tbp4n   1/1     Running   0          38s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ curl -s --max-time 60 -o /dev/null -w "%{http_code}\n" localhost/api/tarefas
+500
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ curl -s localhost/api/info; echo
+{"versao":"2.0","mensagem":"Mensagem nova!","pod":"tarefas-78f5456c4-kzfld"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas scale statefulset postgres --replicas=1
+statefulset.apps/postgres scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout status statefulset/postgres --timeout=300s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...

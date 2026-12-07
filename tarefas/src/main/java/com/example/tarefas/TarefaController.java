@@ -23,7 +23,7 @@ public class TarefaController {
     private final String pod = System.getenv().getOrDefault("HOSTNAME", "local");
 
     public TarefaController(TarefaRepository repo,
-                            @Value("${app.versao:1.0}") String versao,
+                            @Value("${app.versao:2.0}") String versao,
                             @Value("${app.mensagem:Ola do Kubernetes!}") String mensagem) {
         this.repo = repo;
         this.versao = versao;

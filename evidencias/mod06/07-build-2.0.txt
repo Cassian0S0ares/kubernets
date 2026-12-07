@@ -1,0 +1,16 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ grep -n 'app.versao' ../src/main/java/com/example/tarefas/TarefaController.java
+26:                            @Value("${app.versao:2.0}") String versao,
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ docker build -q -t tarefas:2.0 ..
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:5e324e1c9435e0141f045946f51cc25d6df53ba3e189e85c7b144e276ee9a051
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ docker save tarefas:2.0 -o /tmp/claude-1000/s/942254441257/scratchpad/tarefas-2.0.tar
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sudo k3s ctr -n k8s.io images import /tmp/claude-1000/s/942254441257/scratchpad/tarefas-2.0.tar
+docker.io/library/tarefas:2.0           	saved	
+application/vnd.oci.image.manifest.v1+json sha256:5e324e1c9435e0141f045946f51cc25d6df53ba3e189e85c7b144e276ee9a051
+Importing	elapsed: 2.7 s	total:   0.0 B	(0.0 B/s)	
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sudo k3s crictl images | grep tarefas
+docker.io/library/tarefas                    1.0                     162d94e6bb3a8       164MB
+docker.io/library/tarefas                    2.0                     48c89215f022e       164MB

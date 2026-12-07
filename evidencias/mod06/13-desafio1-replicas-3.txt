@@ -1,0 +1,25 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas delete deployment tarefas
+deployment.apps "tarefas" deleted from tarefas namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas exec postgres-0 -- psql -U tarefas -d tarefas -c 'DROP TABLE tarefa;'
+DROP TABLE
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ grep -n 'replicas' /tmp/claude-1000/s/942254441257/scratchpad/app-3.yaml
+18:  replicas: 3
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl apply -f /tmp/claude-1000/s/942254441257/scratchpad/app-3.yaml
+configmap/tarefas-config configured
+deployment.apps/tarefas created
+service/tarefas unchanged
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 12
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get pods -l app=tarefas
+NAME                       READY   STATUS    RESTARTS   AGE
+tarefas-65f769dcf8-4tctg   1/1     Running   0          13s
+tarefas-65f769dcf8-l9lnw   1/1     Running   0          13s
+tarefas-65f769dcf8-wxkrz   1/1     Running   0          13s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout status deployment/tarefas --timeout=300s
+deployment "tarefas" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get pods -l app=tarefas
+NAME                       READY   STATUS    RESTARTS   AGE
+tarefas-65f769dcf8-4tctg   1/1     Running   0          13s
+tarefas-65f769dcf8-l9lnw   1/1     Running   0          13s
+tarefas-65f769dcf8-wxkrz   1/1     Running   0          13s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ for p in $(kubectl -n tarefas get pods -l app=tarefas -o name); do kubectl -n tarefas logs $p --previous 2>/dev/null | grep -m2 -E 'already exists|duplicate key' | cut -c1-200; done; echo fim
+fim

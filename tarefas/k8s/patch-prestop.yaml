@@ -1,0 +1,12 @@
+# Extra (nao esta no material): espera 10 s antes de desligar o Pod, para o Traefik
+# parar de enviar requisicoes a ele durante o rolling update.
+# Uso: kubectl -n tarefas patch deployment tarefas --patch-file patch-prestop.yaml
+spec:
+  template:
+    spec:
+      containers:
+      - name: tarefas
+        lifecycle:
+          preStop:
+            sleep:
+              seconds: 10

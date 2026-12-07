@@ -1,0 +1,19 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl apply -f 02-app.yaml -f 03-ingress.yaml
+configmap/tarefas-config created
+deployment.apps/tarefas created
+service/tarefas created
+ingress.networking.k8s.io/tarefas created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout status deployment/tarefas --timeout=300s
+Waiting for deployment "tarefas" rollout to finish: 0 of 1 updated replicas are available...
+deployment "tarefas" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+postgres-0                 1/1     Running   0          24s
+tarefas-65f769dcf8-tvwq9   1/1     Running   0          7s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ curl -s localhost/api/info; echo
+{"pod":"tarefas-65f769dcf8-tvwq9","versao":"1.0","mensagem":"Ola, turma!"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ curl -s -X POST localhost/api/tarefas -H 'Content-Type: application/json' -d '{"titulo":"Aprender Kubernetes"}'; echo
+{"concluida":false,"id":1,"titulo":"Aprender Kubernetes"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ curl -s localhost/api/tarefas; echo
+[{"concluida":false,"id":1,"titulo":"Aprender Kubernetes"}]

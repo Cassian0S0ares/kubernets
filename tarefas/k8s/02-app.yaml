@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tarefas-config
+  namespace: tarefas
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/tarefas
+  DB_USER: tarefas
+  APP_MENSAGEM: "Ola, turma!"
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tarefas
+  namespace: tarefas
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tarefas
+  template:
+    metadata:
+      labels:
+        app: tarefas
+    spec:
+      containers:
+      - name: tarefas
+        image: tarefas:1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - configMapRef:
+            name: tarefas-config
+        env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: POSTGRES_PASSWORD
+        startupProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          periodSeconds: 5
+          failureThreshold: 36
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8080
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          periodSeconds: 10
+        resources:
+          requests:
+            cpu: 200m
+            memory: 384Mi
+          limits:
+            memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tarefas
+  namespace: tarefas
+spec:
+  selector:
+    app: tarefas
+  ports:
+  - port: 80
+    targetPort: 8080

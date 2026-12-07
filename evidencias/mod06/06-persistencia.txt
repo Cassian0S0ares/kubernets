@@ -1,0 +1,23 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas delete pod postgres-0
+pod "postgres-0" deleted from tarefas namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout status statefulset/postgres --timeout=300s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ curl -s localhost/api/tarefas; echo
+[{"concluida":false,"id":1,"titulo":"Aprender Kubernetes"}]
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas delete statefulset postgres
+statefulset.apps "postgres" deleted from tarefas namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get pvc
+NAME              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+data-postgres-0   Bound    pvc-b36219ac-848b-452c-83af-094c403810f9   2Gi        RWO            local-path     <unset>                 113s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl apply -f 01-postgres.yaml
+service/postgres unchanged
+statefulset.apps/postgres created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout status statefulset/postgres --timeout=300s
+Waiting for 1 pods to be ready...
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ curl -s localhost/api/tarefas; echo
+[{"concluida":false,"id":1,"titulo":"Aprender Kubernetes"}]

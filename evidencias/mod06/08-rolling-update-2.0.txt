@@ -1,0 +1,50 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get deployment tarefas -o wide
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES        SELECTOR
+tarefas   3/3     3            3           19m   tarefas      tarefas:1.0   app=tarefas
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ ( while true; do curl -s -w " HTTP %{http_code} %{time_total}s\n" localhost/api/info; sleep 0.5; done ) > /tmp/claude-1000/s/942254441257/scratchpad/loop.txt & LOOP=$!
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 3
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas annotate --overwrite deployment tarefas kubernetes.io/change-cause="versao 2.0"
+deployment.apps/tarefas annotated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas set image deployment/tarefas tarefas=tarefas:2.0
+deployment.apps/tarefas image updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout status deployment/tarefas --timeout=300s
+Waiting for deployment "tarefas" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+deployment "tarefas" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 30
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kill $LOOP; wait $LOOP 2>/dev/null
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ grep -o '"versao":"[^"]*"' /tmp/claude-1000/s/942254441257/scratchpad/loop.txt | uniq -c
+     18 "versao":"1.0"
+      1 "versao":"2.0"
+      4 "versao":"1.0"
+      1 "versao":"2.0"
+      1 "versao":"1.0"
+      1 "versao":"2.0"
+      1 "versao":"1.0"
+      1 "versao":"2.0"
+      1 "versao":"1.0"
+      1 "versao":"2.0"
+      1 "versao":"1.0"
+      9 "versao":"2.0"
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ grep -o 'HTTP [0-9]*' /tmp/claude-1000/s/942254441257/scratchpad/loop.txt | sort | uniq -c
+     40 HTTP 200
+      1 HTTP 502
+      1 HTTP 504
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ grep -v 'HTTP 200' /tmp/claude-1000/s/942254441257/scratchpad/loop.txt || echo "nenhuma falha"
+Bad Gateway HTTP 502 0.000711s
+Gateway Timeout HTTP 504 30.000584s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ head -3 /tmp/claude-1000/s/942254441257/scratchpad/loop.txt; tail -3 /tmp/claude-1000/s/942254441257/scratchpad/loop.txt
+{"pod":"tarefas-57cdf7f749-t7knc","mensagem":"Mensagem nova!","versao":"1.0"} HTTP 200 0.002509s
+{"versao":"1.0","pod":"tarefas-57cdf7f749-sx85h","mensagem":"Mensagem nova!"} HTTP 200 0.002533s
+{"mensagem":"Mensagem nova!","pod":"tarefas-57cdf7f749-8bmsm","versao":"1.0"} HTTP 200 0.002461s
+{"mensagem":"Mensagem nova!","versao":"2.0","pod":"tarefas-78f5456c4-zkt6s"} HTTP 200 0.002598s
+{"mensagem":"Mensagem nova!","versao":"2.0","pod":"tarefas-78f5456c4-f4wrh"} HTTP 200 0.002443s
+{"versao":"2.0","pod":"tarefas-78f5456c4-88n9w","mensagem":"Mensagem nova!"} HTTP 200 0.002519s

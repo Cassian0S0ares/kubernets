@@ -1,0 +1,24 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas scale deployment tarefas --replicas=3
+deployment.apps/tarefas scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout status deployment/tarefas --timeout=300s
+Waiting for deployment "tarefas" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "tarefas" rollout to finish: 2 of 3 updated replicas are available...
+deployment "tarefas" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get pods -o wide
+NAME                       READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+postgres-0                 1/1     Running   0          47s   10.42.0.70   cranio-mcr-a520m-dxv3   <none>           <none>
+tarefas-65f769dcf8-478pw   1/1     Running   0          11s   10.42.0.72   cranio-mcr-a520m-dxv3   <none>           <none>
+tarefas-65f769dcf8-7frs6   1/1     Running   0          11s   10.42.0.73   cranio-mcr-a520m-dxv3   <none>           <none>
+tarefas-65f769dcf8-tvwq9   1/1     Running   0          30s   10.42.0.71   cranio-mcr-a520m-dxv3   <none>           <none>
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ for i in $(seq 1 9); do curl -s localhost/api/info; echo; done
+{"pod":"tarefas-65f769dcf8-tvwq9","versao":"1.0","mensagem":"Ola, turma!"}
+{"pod":"tarefas-65f769dcf8-478pw","versao":"1.0","mensagem":"Ola, turma!"}
+{"versao":"1.0","pod":"tarefas-65f769dcf8-7frs6","mensagem":"Ola, turma!"}
+{"pod":"tarefas-65f769dcf8-478pw","versao":"1.0","mensagem":"Ola, turma!"}
+{"versao":"1.0","pod":"tarefas-65f769dcf8-7frs6","mensagem":"Ola, turma!"}
+{"pod":"tarefas-65f769dcf8-tvwq9","versao":"1.0","mensagem":"Ola, turma!"}
+{"versao":"1.0","pod":"tarefas-65f769dcf8-7frs6","mensagem":"Ola, turma!"}
+{"pod":"tarefas-65f769dcf8-tvwq9","versao":"1.0","mensagem":"Ola, turma!"}
+{"pod":"tarefas-65f769dcf8-478pw","versao":"1.0","mensagem":"Ola, turma!"}

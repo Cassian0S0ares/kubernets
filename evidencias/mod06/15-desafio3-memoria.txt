@@ -1,0 +1,35 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas set resources deployment/tarefas --limits=memory=256Mi --requests=memory=256Mi
+deployment.apps/tarefas resource requirements updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ sleep 60
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas get pods -l app=tarefas
+NAME                       READY   STATUS    RESTARTS   AGE
+tarefas-54cfb4bd68-42rvt   1/1     Running   0          54s
+tarefas-54cfb4bd68-4sfgq   1/1     Running   0          60s
+tarefas-54cfb4bd68-sbmwr   1/1     Running   0          48s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ POD=$(kubectl -n tarefas get pods -l app=tarefas --sort-by=.metadata.creationTimestamp -o name | tail -1)
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas describe $POD | grep -E -A6 'State:|Limits:' | head -24
+    State:          Running
+      Started:      Mon, 07 Dec 2026 17:00:44 -0300
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  256Mi
+    Requests:
+      cpu:      200m
+      memory:   256Mi
+    Liveness:   http-get http://:8080/actuator/health/liveness delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=0s timeout=1s period=5s successThreshold=1 failureThreshold=3
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas set resources deployment/tarefas --limits=memory=768Mi --requests=memory=384Mi
+deployment.apps/tarefas resource requirements updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/tarefas/k8s$ kubectl -n tarefas rollout status deployment/tarefas --timeout=300s
+Waiting for deployment "tarefas" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+deployment "tarefas" successfully rolled out
