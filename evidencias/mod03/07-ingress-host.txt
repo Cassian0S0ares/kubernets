@@ -1,0 +1,61 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ cat ingress-host.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: roteamento-host
+spec:
+  rules:
+  - host: hello.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: hello
+            port:
+              number: 80
+  - host: whoami.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: whoami
+            port:
+              number: 80
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl apply -f ingress-host.yaml
+ingress.networking.k8s.io/roteamento-host created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ curl -H "Host: hello.local" http://localhost/
+Server address: 10.42.0.47:80
+Server name: hello-74f46f9c5b-fk2ms
+Date: 07/Dec/2026:19:22:57 +0000
+URI: /
+Request ID: fdda60123c602e351df12dce0c6a7789
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ curl -H "Host: whoami.local" http://localhost/
+Hostname: whoami-8f4cfb89f-8qxqc
+IP: 127.0.0.1
+IP: ::1
+IP: 10.42.0.49
+IP: fe80::acae:ceff:fe9c:cbe3
+RemoteAddr: 10.42.0.9:47634
+GET / HTTP/1.1
+Host: whoami.local
+User-Agent: curl/8.5.0
+Accept: */*
+Accept-Encoding: gzip
+X-Forwarded-For: 10.42.0.8
+X-Forwarded-Host: whoami.local
+X-Forwarded-Port: 80
+X-Forwarded-Proto: http
+X-Forwarded-Server: traefik-587fc9b5d6-s2cdt
+X-Real-Ip: 10.42.0.8
+
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ curl -k https://localhost/hello
+Server address: 10.42.0.44:80
+Server name: hello-74f46f9c5b-qrfmt
+Date: 07/Dec/2026:19:22:57 +0000
+URI: /hello
+Request ID: fd7cec95fd904f651c11253c52afeff5

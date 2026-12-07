@@ -1,0 +1,32 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl scale deployment hello --replicas=1
+deployment.apps/hello scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ for i in $(seq 1 10); do curl -s localhost/hello | grep "Server name"; done
+Server name: hello-74f46f9c5b-fk2ms
+Server name: hello-74f46f9c5b-fk2ms
+Server name: hello-74f46f9c5b-fk2ms
+Server name: hello-74f46f9c5b-fk2ms
+Server name: hello-74f46f9c5b-fk2ms
+Server name: hello-74f46f9c5b-fk2ms
+Server name: hello-74f46f9c5b-fk2ms
+Server name: hello-74f46f9c5b-fk2ms
+Server name: hello-74f46f9c5b-fk2ms
+Server name: hello-74f46f9c5b-fk2ms
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl scale deployment hello --replicas=0
+deployment.apps/hello scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ curl -i localhost/hello
+HTTP/1.1 503 Service Unavailable
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: Mon, 07 Dec 2026 19:23:14 GMT
+Content-Length: 20
+
+no available server
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl scale deployment hello --replicas=3
+deployment.apps/hello scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl rollout status deployment/hello --timeout=120s
+Waiting for deployment "hello" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "hello" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "hello" rollout to finish: 2 of 3 updated replicas are available...
+deployment "hello" successfully rolled out

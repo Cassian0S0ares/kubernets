@@ -1,0 +1,25 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get endpoints hello
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME    ENDPOINTS                                   AGE
+hello   10.42.0.43:80,10.42.0.44:80,10.42.0.45:80   24s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods -l app=hello -o wide
+NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+hello-74f46f9c5b-mkq5m   1/1     Running   0          24s   10.42.0.45   cranio-mcr-a520m-dxv3   <none>           <none>
+hello-74f46f9c5b-qrfmt   1/1     Running   0          24s   10.42.0.44   cranio-mcr-a520m-dxv3   <none>           <none>
+hello-74f46f9c5b-x2fhf   1/1     Running   0          24s   10.42.0.43   cranio-mcr-a520m-dxv3   <none>           <none>
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ POD=$(kubectl get pods -l app=hello -o name | head -1)
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl label $POD app=outro --overwrite
+pod/hello-74f46f9c5b-mkq5m labeled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 6
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get endpoints hello
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME    ENDPOINTS                                   AGE
+hello   10.42.0.43:80,10.42.0.44:80,10.42.0.47:80   30s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get pods --show-labels
+NAME                     READY   STATUS    RESTARTS   AGE   LABELS
+hello-74f46f9c5b-fk2ms   1/1     Running   0          6s    app=hello,pod-template-hash=74f46f9c5b
+hello-74f46f9c5b-mkq5m   1/1     Running   0          30s   app=outro,pod-template-hash=74f46f9c5b
+hello-74f46f9c5b-qrfmt   1/1     Running   0          30s   app=hello,pod-template-hash=74f46f9c5b
+hello-74f46f9c5b-x2fhf   1/1     Running   0          30s   app=hello,pod-template-hash=74f46f9c5b
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl delete $POD
+pod "hello-74f46f9c5b-mkq5m" deleted from aula namespace

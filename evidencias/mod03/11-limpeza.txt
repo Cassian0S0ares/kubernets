@@ -1,0 +1,4 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl delete namespace aula
+namespace "aula" deleted
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl config set-context --current --namespace=default
+Context "default" modified.

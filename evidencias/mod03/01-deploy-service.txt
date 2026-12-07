@@ -1,0 +1,52 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ cat hello.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: hello
+  template:
+    metadata:
+      labels:
+        app: hello
+    spec:
+      containers:
+      - name: hello
+        image: nginxdemos/hello:plain-text
+        ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello
+spec:
+  selector:
+    app: hello
+  ports:
+  - port: 80
+    targetPort: 80
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl config set-context --current --namespace=aula
+Context "default" modified.
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl apply -f hello.yaml
+deployment.apps/hello created
+service/hello created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl rollout status deployment/hello --timeout=120s
+Waiting for deployment "hello" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "hello" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "hello" rollout to finish: 2 of 3 updated replicas are available...
+deployment "hello" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get deployment,pods,svc
+NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/hello   3/3     3            3           12s
+
+NAME                         READY   STATUS    RESTARTS   AGE
+pod/hello-74f46f9c5b-mkq5m   1/1     Running   0          12s
+pod/hello-74f46f9c5b-qrfmt   1/1     Running   0          12s
+pod/hello-74f46f9c5b-x2fhf   1/1     Running   0          12s
+
+NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+service/hello   ClusterIP   10.43.135.111   <none>        80/TCP    12s

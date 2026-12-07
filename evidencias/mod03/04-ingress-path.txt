@@ -1,0 +1,68 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl apply -f whoami.yaml
+deployment.apps/whoami created
+service/whoami created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl rollout status deployment/whoami --timeout=120s
+Waiting for deployment "whoami" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "whoami" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "whoami" rollout to finish: 1 of 2 updated replicas are available...
+deployment "whoami" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ cat ingress-path.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: roteamento-path
+spec:
+  rules:
+  - http:
+      paths:
+      - path: /hello
+        pathType: Prefix
+        backend:
+          service:
+            name: hello
+            port:
+              number: 80
+      - path: /whoami
+        pathType: Prefix
+        backend:
+          service:
+            name: whoami
+            port:
+              number: 80
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl apply -f ingress-path.yaml
+ingress.networking.k8s.io/roteamento-path created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl get ingress
+NAME              CLASS     HOSTS   ADDRESS        PORTS   AGE
+roteamento-path   traefik   *       192.168.15.8   80      8s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ curl http://localhost/hello
+Server address: 10.42.0.44:80
+Server name: hello-74f46f9c5b-qrfmt
+Date: 07/Dec/2026:19:22:37 +0000
+URI: /hello
+Request ID: 7320c811177072e60d2523c4dc4b2809
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ curl http://localhost/hello
+Server address: 10.42.0.47:80
+Server name: hello-74f46f9c5b-fk2ms
+Date: 07/Dec/2026:19:22:37 +0000
+URI: /hello
+Request ID: ad5cfd0bb239675649dfbd91c1138e53
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ curl http://localhost/whoami
+Hostname: whoami-8f4cfb89f-8qxqc
+IP: 127.0.0.1
+IP: ::1
+IP: 10.42.0.49
+IP: fe80::acae:ceff:fe9c:cbe3
+RemoteAddr: 10.42.0.9:47634
+GET /whoami HTTP/1.1
+Host: localhost
+User-Agent: curl/8.5.0
+Accept: */*
+Accept-Encoding: gzip
+X-Forwarded-For: 10.42.0.8
+X-Forwarded-Host: localhost
+X-Forwarded-Port: 80
+X-Forwarded-Proto: http
+X-Forwarded-Server: traefik-587fc9b5d6-s2cdt
+X-Real-Ip: 10.42.0.8
+

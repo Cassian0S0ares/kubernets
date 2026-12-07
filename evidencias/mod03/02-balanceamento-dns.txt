@@ -1,0 +1,10 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/aula$ kubectl run teste --rm --attach --image=busybox:1.36 --restart=Never -- sh -c 'for i in 1 2 3 4 5 6; do wget -qO- http://hello | grep "Server name"; done'
+Server name: hello-74f46f9c5b-qrfmt
+Server name: hello-74f46f9c5b-qrfmt
+Server name: hello-74f46f9c5b-qrfmt
+Server name: hello-74f46f9c5b-x2fhf
+Server name: hello-74f46f9c5b-x2fhf
+Server name: hello-74f46f9c5b-x2fhf
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+pod "teste" deleted from aula namespace
