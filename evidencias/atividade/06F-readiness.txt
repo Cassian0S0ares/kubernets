@@ -1,0 +1,25 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl scale statefulset postgres --replicas=0
+statefulset.apps/postgres scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 10
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+hello-74f46f9c5b-7k57b     1/1     Running   0          4m27s
+hello-74f46f9c5b-lqmd2     1/1     Running   0          4m27s
+hello-74f46f9c5b-ntx67     1/1     Running   0          4m27s
+site-7579f6d4c8-frsfk      1/1     Running   0          6m1s
+site-7579f6d4c8-nmgj2      1/1     Running   0          6m3s
+site-7579f6d4c8-z4bfk      1/1     Running   0          6m1s
+tarefas-5484bdc795-d722h   1/1     Running   0          25s
+tarefas-5484bdc795-sxjjb   1/1     Running   0          31s
+tarefas-5484bdc795-wv8jg   1/1     Running   0          36s
+whoami-8f4cfb89f-qr7r2     1/1     Running   0          5m17s
+whoami-8f4cfb89f-v2zd4     1/1     Running   0          5m17s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s --max-time 60 -o /dev/null -w "%{http_code}\n" -H "$H" http://localhost/api/tarefas
+500
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -H "$H" http://localhost/api/info; echo
+{"versao":"2.0","mensagem":"Mensagem nova!","pod":"tarefas-5484bdc795-wv8jg"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl scale statefulset postgres --replicas=1
+statefulset.apps/postgres scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status statefulset/postgres --timeout=300s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...

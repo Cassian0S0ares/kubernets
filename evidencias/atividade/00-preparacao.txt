@@ -1,0 +1,47 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get nodes
+NAME                    STATUS   ROLES           AGE   VERSION
+cranio-mcr-a520m-dxv3   Ready    control-plane   51m   v1.37.3+k3s1
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods -A
+NAMESPACE     NAME                                      READY   STATUS      RESTARTS      AGE
+kube-system   coredns-b665f9f77-vbwbt                   1/1     Running     0             50m
+kube-system   helm-install-gateway-api-crd-6xnxp        0/1     Completed   0             50m
+kube-system   helm-install-traefik-crd-xjpcq            0/1     Completed   0             50m
+kube-system   helm-install-traefik-mbvrp                0/1     Completed   1 (50m ago)   50m
+kube-system   local-path-provisioner-56c6584955-zdmcc   1/1     Running     0             50m
+kube-system   metrics-server-7ff696777f-p5p8t           1/1     Running     0             50m
+kube-system   svclb-traefik-4bc99086-2frvh              2/2     Running     0             50m
+kube-system   traefik-587fc9b5d6-s2cdt                  1/1     Running     0             50m
+tarefas       postgres-0                                1/1     Running     0             25m
+tarefas       tarefas-6dbf5f9964-47bfk                  1/1     Running     0             62s
+tarefas       tarefas-6dbf5f9964-66ttp                  1/1     Running     0             74s
+tarefas       tarefas-6dbf5f9964-z4stf                  1/1     Running     0             68s
+wordpress     mariadb-5b44b44c45-xsbd4                  1/1     Running     0             36m
+wordpress     wordpress-554cb4d748-8ddbn                1/1     Running     0             35m
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sudo k3s crictl images | grep tarefas
+docker.io/library/tarefas                    1.0                     162d94e6bb3a8       164MB
+docker.io/library/tarefas                    2.0                     48c89215f022e       164MB
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ free -h
+               total       usada       livre    compart.  buff/cache  disponível
+Mem.:           15Gi       7,6Gi       2,6Gi       229Mi       5,9Gi       8,0Gi
+Swap:             0B          0B          0B
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get ingress -A
+NAMESPACE   NAME        CLASS     HOSTS   ADDRESS        PORTS   AGE
+tarefas     tarefas     traefik   *       192.168.15.8   80      29m
+wordpress   wordpress   traefik   *       192.168.15.8   80      38m
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl -n tarefas scale deployment tarefas --replicas=1
+deployment.apps/tarefas scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl create namespace atividade
+namespace/atividade created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl config set-context --current --namespace=atividade
+Context "default" modified.
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods
+No resources found in atividade namespace.
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get namespaces
+NAME              STATUS   AGE
+atividade         Active   0s
+default           Active   51m
+kube-node-lease   Active   51m
+kube-public       Active   51m
+kube-system       Active   51m
+tarefas           Active   29m
+wordpress         Active   39m

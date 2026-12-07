@@ -1,0 +1,30 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get rs -l app=site
+NAME              DESIRED   CURRENT   READY   AGE
+site-5c99598db9   0         0         0       6m37s
+site-744f884f48   0         0         0       7m11s
+site-7579f6d4c8   3         3         3       6m40s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl delete rs site-7579f6d4c8
+replicaset.apps "site-7579f6d4c8" deleted from atividade namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 10
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get rs,pods -l app=site
+NAME                              DESIRED   CURRENT   READY   AGE
+replicaset.apps/site-5c99598db9   0         0         0       6m48s
+replicaset.apps/site-744f884f48   0         0         0       7m22s
+replicaset.apps/site-7579f6d4c8   3         3         3       11s
+
+NAME                        READY   STATUS    RESTARTS   AGE
+pod/site-7579f6d4c8-8m8sh   1/1     Running   0          11s
+pod/site-7579f6d4c8-fzrbq   1/1     Running   0          11s
+pod/site-7579f6d4c8-v625w   1/1     Running   0          11s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ KUBE_EDITOR="sed -i 's/^  replicas: 3/  replicas: 5/'" kubectl edit deployment site
+deployment.apps/site edited
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get deployment site
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+site   5/5     5            5           7m30s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f deploy-site.yaml
+deployment.apps/site configured
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get deployment site
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+site   3/3     3            3           7m38s

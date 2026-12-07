@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tarefas
+  namespace: atividade
+spec:
+  rules:
+  - host: tarefas.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: tarefas
+            port:
+              number: 80

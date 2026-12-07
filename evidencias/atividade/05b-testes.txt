@@ -1,0 +1,59 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ H="Host: tarefas.local"
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -H "$H" http://localhost/api/info; echo
+{"versao":"1.0","pod":"tarefas-65f769dcf8-74qgg","mensagem":"Ola, atividade do Cassiano!"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -X POST -H "$H" http://localhost/api/tarefas -H 'Content-Type: application/json' -d '{"titulo":"Minha primeira tarefa"}'; echo
+{"concluida":false,"id":1,"titulo":"Minha primeira tarefa"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -X POST -H "$H" http://localhost/api/tarefas -H 'Content-Type: application/json' -d '{"titulo":"Concluir a atividade final"}'; echo
+{"concluida":false,"id":2,"titulo":"Concluir a atividade final"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -H "$H" http://localhost/api/tarefas; echo
+[{"concluida":false,"id":1,"titulo":"Minha primeira tarefa"},{"concluida":false,"id":2,"titulo":"Concluir a atividade final"}]
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl exec postgres-0 -- psql -U tarefas -d tarefas -c '\dt'
+         List of relations
+ Schema |  Name  | Type  |  Owner  
+--------+--------+-------+---------
+ public | tarefa | table | tarefas
+(1 row)
+
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get all,pvc,ingress
+NAME                           READY   STATUS    RESTARTS   AGE
+pod/hello-74f46f9c5b-7k57b     1/1     Running   0          74s
+pod/hello-74f46f9c5b-lqmd2     1/1     Running   0          74s
+pod/hello-74f46f9c5b-ntx67     1/1     Running   0          74s
+pod/postgres-0                 1/1     Running   0          52s
+pod/site-7579f6d4c8-frsfk      1/1     Running   0          2m48s
+pod/site-7579f6d4c8-nmgj2      1/1     Running   0          2m50s
+pod/site-7579f6d4c8-z4bfk      1/1     Running   0          2m48s
+pod/tarefas-65f769dcf8-74qgg   1/1     Running   0          15s
+pod/whoami-8f4cfb89f-qr7r2     1/1     Running   0          2m4s
+pod/whoami-8f4cfb89f-v2zd4     1/1     Running   0          2m4s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/hello      ClusterIP   10.43.124.116   <none>        80/TCP     2m5s
+service/postgres   ClusterIP   None            <none>        5432/TCP   52s
+service/site       ClusterIP   10.43.76.158    <none>        80/TCP     2m5s
+service/tarefas    ClusterIP   10.43.112.110   <none>        80/TCP     15s
+service/whoami     ClusterIP   10.43.40.158    <none>        80/TCP     2m4s
+
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/hello     3/3     3            3           2m5s
+deployment.apps/site      3/3     3            3           3m21s
+deployment.apps/tarefas   1/1     1            1           15s
+deployment.apps/whoami    2/2     2            2           2m4s
+
+NAME                                 DESIRED   CURRENT   READY   AGE
+replicaset.apps/hello-74f46f9c5b     3         3         3       2m5s
+replicaset.apps/site-5c99598db9      0         0         0       2m47s
+replicaset.apps/site-744f884f48      0         0         0       3m21s
+replicaset.apps/site-7579f6d4c8      3         3         3       2m50s
+replicaset.apps/tarefas-65f769dcf8   1         1         1       15s
+replicaset.apps/whoami-8f4cfb89f     2         2         2       2m4s
+
+NAME                        READY   AGE
+statefulset.apps/postgres   1/1     52s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-abc968f8-073e-4522-bf69-48b7f73cfa51   2Gi        RWO            local-path     <unset>                 52s
+
+NAME                                             CLASS     HOSTS                                 ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/roteamento-atividade   traefik   site.local,hello.local,whoami.local   192.168.15.8   80      100s
+ingress.networking.k8s.io/tarefas                traefik   tarefas.local                         192.168.15.8   80      15s

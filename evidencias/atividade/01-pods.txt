@@ -1,0 +1,76 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl run pod-aluno --image=nginx:1.27-alpine
+pod/pod-aluno created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl wait --for=condition=Ready pod/pod-aluno --timeout=200s
+pod/pod-aluno condition met
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pod pod-aluno -o wide
+NAME        READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+pod-aluno   1/1     Running   0          5s    10.42.0.144   cranio-mcr-a520m-dxv3   <none>           <none>
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl describe pod pod-aluno
+Name:             pod-aluno
+Namespace:        atividade
+Priority:         0
+Service Account:  default
+Node:             cranio-mcr-a520m-dxv3/192.168.15.8
+Start Time:       Mon, 07 Dec 2026 17:03:52 -0300
+Labels:           run=pod-aluno
+Annotations:      <none>
+Status:           Running
+IP:               10.42.0.144
+IPs:
+  IP:  10.42.0.144
+Containers:
+  pod-aluno:
+    Container ID:   containerd://b4d286a334701138949c76c85b8379b23bc05600de628f93a448c0e5555f88e6
+    Image:          nginx:1.27-alpine
+    Image ID:       docker.io/library/nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Mon, 07 Dec 2026 17:03:57 -0300
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-gdvxx (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-gdvxx:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  5s    default-scheduler  Successfully assigned atividade/pod-aluno to cranio-mcr-a520m-dxv3
+  Normal  Pulling    5s    kubelet            spec.containers{pod-aluno}: Pulling image "nginx:1.27-alpine"
+  Normal  Pulled     0s    kubelet            spec.containers{pod-aluno}: Successfully pulled image "nginx:1.27-alpine" in 4.287s (4.287s including waiting). Image size: 20984244 bytes.
+  Normal  Created    0s    kubelet            spec.containers{pod-aluno}: Container created
+  Normal  Started    0s    kubelet            spec.containers{pod-aluno}: Container started
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl logs pod-aluno | tail -8
+2026/12/07 20:03:57 [notice] 1#1: start worker process 34
+2026/12/07 20:03:57 [notice] 1#1: start worker process 35
+2026/12/07 20:03:57 [notice] 1#1: start worker process 36
+2026/12/07 20:03:57 [notice] 1#1: start worker process 37
+2026/12/07 20:03:57 [notice] 1#1: start worker process 38
+2026/12/07 20:03:57 [notice] 1#1: start worker process 39
+2026/12/07 20:03:57 [notice] 1#1: start worker process 40
+2026/12/07 20:03:57 [notice] 1#1: start worker process 41
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl exec pod-aluno -- sh -c 'wget -qO- localhost | head -5; hostname'
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+pod-aluno

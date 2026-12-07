@@ -1,0 +1,14 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ ( while true; do curl -s -o /dev/null -w "%{http_code} " -H "Host: tarefas.local" http://localhost/api/info; sleep 0.5; done ) > /tmp/claude-1000/s/942254441257/scratchpad/loop.txt & LOOP=$!
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl delete pod -l app=tarefas --wait=false
+pod "tarefas-65f769dcf8-74qgg" deleted from atividade namespace
+pod "tarefas-65f769dcf8-8jhjt" deleted from atividade namespace
+pod "tarefas-65f769dcf8-txrjw" deleted from atividade namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 40
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kill $LOOP; wait $LOOP 2>/dev/null
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ fold -w 96 /tmp/claude-1000/s/942254441257/scratchpad/loop.txt; echo
+200 504 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods -l app=tarefas
+NAME                       READY   STATUS    RESTARTS   AGE
+tarefas-65f769dcf8-69bwc   1/1     Running   0          40s
+tarefas-65f769dcf8-njs8t   1/1     Running   0          40s
+tarefas-65f769dcf8-x6tdf   1/1     Running   0          40s

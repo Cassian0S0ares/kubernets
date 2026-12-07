@@ -1,0 +1,42 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ ( while true; do curl -s -w " HTTP %{http_code}\n" -H "Host: tarefas.local" http://localhost/api/info; sleep 0.5; done ) > /tmp/claude-1000/s/942254441257/scratchpad/loop.txt & LOOP=$!
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 3
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl annotate deployment tarefas kubernetes.io/change-cause="versao 2.0"
+deployment.apps/tarefas annotated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl set image deployment/tarefas tarefas=tarefas:2.0
+deployment.apps/tarefas image updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/tarefas --timeout=300s
+Waiting for deployment "tarefas" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "tarefas" rollout to finish: 1 old replicas are pending termination...
+deployment "tarefas" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 30
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kill $LOOP; wait $LOOP 2>/dev/null
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ grep -o '"versao":"[^"]*"' /tmp/claude-1000/s/942254441257/scratchpad/loop.txt | uniq -c
+     19 "versao":"1.0"
+      1 "versao":"2.0"
+      1 "versao":"1.0"
+      1 "versao":"2.0"
+      4 "versao":"1.0"
+      2 "versao":"2.0"
+      1 "versao":"1.0"
+      2 "versao":"2.0"
+      1 "versao":"1.0"
+      8 "versao":"2.0"
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ grep -o 'HTTP [0-9]*' /tmp/claude-1000/s/942254441257/scratchpad/loop.txt | sort | uniq -c
+     40 HTTP 200
+      1 HTTP 502
+      1 HTTP 504
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ head -3 /tmp/claude-1000/s/942254441257/scratchpad/loop.txt; tail -3 /tmp/claude-1000/s/942254441257/scratchpad/loop.txt
+{"versao":"1.0","pod":"tarefas-65f769dcf8-njs8t","mensagem":"Ola, atividade do Cassiano!"} HTTP 200
+{"versao":"1.0","pod":"tarefas-65f769dcf8-69bwc","mensagem":"Ola, atividade do Cassiano!"} HTTP 200
+{"versao":"1.0","pod":"tarefas-65f769dcf8-njs8t","mensagem":"Ola, atividade do Cassiano!"} HTTP 200
+{"versao":"2.0","pod":"tarefas-85b5d87d97-b2nj4","mensagem":"Ola, atividade do Cassiano!"} HTTP 200
+{"versao":"2.0","pod":"tarefas-85b5d87d97-tklk8","mensagem":"Ola, atividade do Cassiano!"} HTTP 200
+{"versao":"2.0","pod":"tarefas-85b5d87d97-b2nj4","mensagem":"Ola, atividade do Cassiano!"} HTTP 200

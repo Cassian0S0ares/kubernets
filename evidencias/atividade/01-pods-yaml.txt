@@ -1,0 +1,28 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ cat pod-yaml.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-yaml
+  labels:
+    app: pagina
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.27-alpine
+    ports:
+    - containerPort: 80
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f pod-yaml.yaml
+pod/pod-yaml created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl wait --for=condition=Ready pod/pod-yaml --timeout=200s
+pod/pod-yaml condition met
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods --show-labels
+NAME        READY   STATUS    RESTARTS   AGE   LABELS
+pod-aluno   1/1     Running   0          7s    run=pod-aluno
+pod-yaml    1/1     Running   0          1s    app=pagina
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl delete pod pod-yaml
+pod "pod-yaml" deleted from atividade namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods
+NAME        READY   STATUS    RESTARTS   AGE
+pod-aluno   1/1     Running   0          9s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl delete pod pod-aluno
+pod "pod-aluno" deleted from atividade namespace

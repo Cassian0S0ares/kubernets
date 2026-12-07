@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: site
+  namespace: atividade
+spec:
+  selector:
+    app: site
+  ports:
+  - port: 80
+    targetPort: 80

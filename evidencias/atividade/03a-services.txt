@@ -1,0 +1,51 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f site-service.yaml
+service/site created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f hello.yaml
+deployment.apps/hello created
+service/hello created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f whoami.yaml
+deployment.apps/whoami created
+service/whoami created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/hello --timeout=200s
+Waiting for deployment "hello" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "hello" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "hello" rollout to finish: 2 of 3 updated replicas are available...
+deployment "hello" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/whoami --timeout=200s
+deployment "whoami" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get deployment,pods,svc
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/hello    3/3     3            3           8s
+deployment.apps/site     3/3     3            3           84s
+deployment.apps/whoami   2/2     2            2           7s
+
+NAME                         READY   STATUS    RESTARTS   AGE
+pod/hello-74f46f9c5b-bljln   1/1     Running   0          8s
+pod/hello-74f46f9c5b-s78j6   1/1     Running   0          8s
+pod/hello-74f46f9c5b-wnc6z   1/1     Running   0          8s
+pod/site-7579f6d4c8-frsfk    1/1     Running   0          51s
+pod/site-7579f6d4c8-nmgj2    1/1     Running   0          53s
+pod/site-7579f6d4c8-z4bfk    1/1     Running   0          51s
+pod/whoami-8f4cfb89f-qr7r2   1/1     Running   0          7s
+pod/whoami-8f4cfb89f-v2zd4   1/1     Running   0          7s
+
+NAME             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+service/hello    ClusterIP   10.43.124.116   <none>        80/TCP    8s
+service/site     ClusterIP   10.43.76.158    <none>        80/TCP    8s
+service/whoami   ClusterIP   10.43.40.158    <none>        80/TCP    7s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl run teste --rm --attach --image=busybox:1.36 --restart=Never -- sh -c 'for i in 1 2 3 4 5 6; do wget -qO- http://hello | grep "Server name"; done; wget -qO- http://site | head -5; wget -qO- http://hello.atividade.svc.cluster.local | grep "Server name"'
+Server name: hello-74f46f9c5b-wnc6z
+Server name: hello-74f46f9c5b-bljln
+Server name: hello-74f46f9c5b-wnc6z
+Server name: hello-74f46f9c5b-bljln
+Server name: hello-74f46f9c5b-bljln
+Server name: hello-74f46f9c5b-wnc6z
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+Server name: hello-74f46f9c5b-bljln
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+pod "teste" deleted from atividade namespace

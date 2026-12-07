@@ -1,0 +1,26 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl set image deployment/tarefas tarefas=tarefas:9.9
+deployment.apps/tarefas image updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 15
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods -l app=tarefas
+NAME                       READY   STATUS         RESTARTS   AGE
+tarefas-85b5d87d97-9crwv   1/1     Running        0          52s
+tarefas-85b5d87d97-b2nj4   1/1     Running        0          58s
+tarefas-85b5d87d97-tklk8   1/1     Running        0          64s
+tarefas-cb4c5c795-bh49t    0/1     ErrImagePull   0          15s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -H "$H" http://localhost/api/info; echo
+{"mensagem":"Ola, atividade do Cassiano!","pod":"tarefas-85b5d87d97-9crwv","versao":"2.0"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout undo deployment/tarefas
+Warning: resource deployments/tarefas was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/tarefas rolled back
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/tarefas --timeout=300s
+deployment "tarefas" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout history deployment/tarefas
+deployment.apps/tarefas 
+REVISION  CHANGE-CAUSE
+1         versao 2.0
+3         versao 2.0
+4         versao 2.0
+
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get deployment tarefas -o wide
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES        SELECTOR
+tarefas   3/3     3            3           2m51s   tarefas      tarefas:2.0   app=tarefas

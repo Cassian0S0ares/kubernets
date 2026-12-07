@@ -1,0 +1,45 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl scale deployment hello --replicas=1
+deployment.apps/hello scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ for i in 1 2 3 4 5 6; do curl -s -H "Host: hello.local" http://localhost/ | grep "Server name"; done
+Server name: hello-74f46f9c5b-wkj78
+Server name: hello-74f46f9c5b-wkj78
+Server name: hello-74f46f9c5b-wkj78
+Server name: hello-74f46f9c5b-wkj78
+Server name: hello-74f46f9c5b-wkj78
+Server name: hello-74f46f9c5b-wkj78
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl scale deployment hello --replicas=0
+deployment.apps/hello scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -o /dev/null -w "%{http_code}\n" -H "Host: hello.local" http://localhost/
+503
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get endpoints hello
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME    ENDPOINTS   AGE
+hello   <none>      50s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl scale deployment hello --replicas=3
+deployment.apps/hello scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/hello --timeout=200s
+Waiting for deployment "hello" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "hello" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "hello" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "hello" rollout to finish: 2 of 3 updated replicas are available...
+deployment "hello" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl describe ingress roteamento-atividade
+Name:             roteamento-atividade
+Labels:           <none>
+Namespace:        atividade
+Address:          192.168.15.8
+Ingress Class:    traefik
+Default backend:  <default>
+Rules:
+  Host          Path  Backends
+  ----          ----  --------
+  site.local    
+                /   site:80 (10.42.0.154:80,10.42.0.155:80,10.42.0.156:80)
+  hello.local   
+                /   hello:80 (10.42.0.165:80,10.42.0.166:80,10.42.0.167:80)
+  whoami.local  
+                /   whoami:80 (10.42.0.162:80,10.42.0.161:80)
+Annotations:    <none>
+Events:         <none>

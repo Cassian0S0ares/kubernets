@@ -1,0 +1,64 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl annotate deployment site kubernetes.io/change-cause="nginx 1.25 -> 1.27"
+deployment.apps/site annotated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl set image deployment/site nginx=nginx:1.27-alpine
+deployment.apps/site image updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/site --timeout=200s
+Waiting for deployment "site" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "site" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "site" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "site" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "site" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "site" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "site" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "site" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "site" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "site" rollout to finish: 1 old replicas are pending termination...
+deployment "site" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get deployment site -o wide
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES              SELECTOR
+site   3/3     3            3           34s   nginx        nginx:1.27-alpine   app=site
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout history deployment/site
+deployment.apps/site 
+REVISION  CHANGE-CAUSE
+1         nginx 1.25 -> 1.27
+2         nginx 1.25 -> 1.27
+
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get rs
+NAME              DESIRED   CURRENT   READY   AGE
+site-744f884f48   0         0         0       34s
+site-7579f6d4c8   3         3         3       3s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl set image deployment/site nginx=nginx:1.99-nao-existe
+deployment.apps/site image updated
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 20
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods
+NAME                    READY   STATUS             RESTARTS   AGE
+site-5c99598db9-j5grf   0/1     ImagePullBackOff   0          21s
+site-7579f6d4c8-frsfk   1/1     Running            0          22s
+site-7579f6d4c8-nmgj2   1/1     Running            0          24s
+site-7579f6d4c8-z4bfk   1/1     Running            0          22s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/site --timeout=20s
+Waiting for deployment "site" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl describe pod $(kubectl get pods -l app=site --no-headers | awk '$2=="0/1"{print $1}') | grep -A3 -i "Failed"
+  Warning  Failed     22s (x2 over 38s)  kubelet            spec.containers{nginx}: Failed to pull image "nginx:1.99-nao-existe": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/nginx:1.99-nao-existe": failed to resolve reference "docker.io/library/nginx:1.99-nao-existe": docker.io/library/nginx:1.99-nao-existe: not found
+  Warning  Failed     22s (x2 over 38s)  kubelet            spec.containers{nginx}: Error: ErrImagePull
+  Normal   BackOff    10s (x2 over 38s)  kubelet            spec.containers{nginx}: Back-off pulling image "nginx:1.99-nao-existe"
+  Warning  Failed     10s (x2 over 38s)  kubelet            spec.containers{nginx}: Error: ImagePullBackOff
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout undo deployment/site
+Warning: resource deployments/site was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/site rolled back
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/site --timeout=200s
+deployment "site" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get deployment site -o wide
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES              SELECTOR
+site   3/3     3            3           75s   nginx        nginx:1.27-alpine   app=site
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout history deployment/site
+deployment.apps/site 
+REVISION  CHANGE-CAUSE
+1         nginx 1.25 -> 1.27
+3         nginx 1.25 -> 1.27
+4         nginx 1.25 -> 1.27
+
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sed -i 's/nginx:1.25-alpine/nginx:1.27-alpine/' deploy-site.yaml
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f deploy-site.yaml
+deployment.apps/site configured

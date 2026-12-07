@@ -1,0 +1,115 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl create secret generic db-secret --from-literal=POSTGRES_PASSWORD="$SENHA"
+secret/db-secret created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get secret db-secret -o yaml | sed 's/\(POSTGRES_PASSWORD:\) .*/\1 <omitido no print>/'
+apiVersion: v1
+data:
+  POSTGRES_PASSWORD: <omitido no print>
+kind: Secret
+metadata:
+  creationTimestamp: "2026-12-07T20:06:31Z"
+  name: db-secret
+  namespace: atividade
+  resourceVersion: "8017"
+  uid: ed1317df-cb3e-4453-80fe-2a70d9c359b7
+type: Opaque
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get secret db-secret -o jsonpath='{.data.POSTGRES_PASSWORD}' | base64 -d | sed 's/./*/g'; echo
+************************
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ cat postgres.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: atividade
+spec:
+  clusterIP: None                # "headless": o DNS aponta direto para o Pod
+  selector:
+    app: postgres
+  ports:
+  - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: atividade
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        ports:
+        - containerPort: 5432
+        env:
+        - name: POSTGRES_DB
+          value: tarefas
+        - name: POSTGRES_USER
+          value: tarefas
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: POSTGRES_PASSWORD
+        - name: PGDATA
+          value: /var/lib/postgresql/data/pgdata
+        readinessProbe:
+          exec:
+            command: ["pg_isready", "-U", "tarefas", "-d", "tarefas"]
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 512Mi
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+  - metadata:
+      name: data
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: 2Gi
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f postgres.yaml
+service/postgres created
+statefulset.apps/postgres created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status statefulset/postgres --timeout=300s
+Waiting for 1 pods to be ready...
+partitioned roll out complete: 1 new pods have been updated...
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get statefulset,pods,pvc
+NAME                        READY   AGE
+statefulset.apps/postgres   1/1     36s
+
+NAME                         READY   STATUS    RESTARTS   AGE
+pod/hello-74f46f9c5b-7k57b   1/1     Running   0          58s
+pod/hello-74f46f9c5b-lqmd2   1/1     Running   0          58s
+pod/hello-74f46f9c5b-ntx67   1/1     Running   0          58s
+pod/postgres-0               1/1     Running   0          36s
+pod/site-7579f6d4c8-frsfk    1/1     Running   0          2m32s
+pod/site-7579f6d4c8-nmgj2    1/1     Running   0          2m34s
+pod/site-7579f6d4c8-z4bfk    1/1     Running   0          2m32s
+pod/whoami-8f4cfb89f-qr7r2   1/1     Running   0          108s
+pod/whoami-8f4cfb89f-v2zd4   1/1     Running   0          108s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-postgres-0   Bound    pvc-abc968f8-073e-4522-bf69-48b7f73cfa51   2Gi        RWO            local-path     <unset>                 36s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pv
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                       STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-68713f35-3dbf-4608-878a-edbfeb2265e8   2Gi        RWO            Delete           Bound    wordpress/mariadb-data      local-path     <unset>                          42m
+pvc-69277690-23c0-4776-b616-2b936a785107   2Gi        RWO            Delete           Bound    wordpress/wordpress-data    local-path     <unset>                          41m
+pvc-abc968f8-073e-4522-bf69-48b7f73cfa51   2Gi        RWO            Delete           Bound    atividade/data-postgres-0   local-path     <unset>                          12s
+pvc-b36219ac-848b-452c-83af-094c403810f9   2Gi        RWO            Delete           Bound    tarefas/data-postgres-0     local-path     <unset>                          32m
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl exec postgres-0 -- psql -U tarefas -d tarefas -c '\dt'
+Did not find any relations.

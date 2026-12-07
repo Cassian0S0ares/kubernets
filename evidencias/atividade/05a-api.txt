@@ -1,0 +1,125 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ cat app.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tarefas-config
+  namespace: atividade
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/tarefas
+  DB_USER: tarefas
+  APP_MENSAGEM: "Ola, atividade do Cassiano!"
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tarefas
+  namespace: atividade
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: tarefas
+  template:
+    metadata:
+      labels:
+        app: tarefas
+    spec:
+      containers:
+      - name: tarefas
+        image: tarefas:1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - configMapRef:
+            name: tarefas-config
+        env:
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: db-secret
+              key: POSTGRES_PASSWORD
+        startupProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          periodSeconds: 5
+          failureThreshold: 36
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8080
+          periodSeconds: 5
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          periodSeconds: 10
+        resources:
+          requests:
+            cpu: 200m
+            memory: 384Mi
+          limits:
+            memory: 768Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tarefas
+  namespace: atividade
+spec:
+  selector:
+    app: tarefas
+  ports:
+  - port: 80
+    targetPort: 8080
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ cat app-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tarefas
+  namespace: atividade
+spec:
+  rules:
+  - host: tarefas.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: tarefas
+            port:
+              number: 80
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods
+NAME                     READY   STATUS    RESTARTS   AGE
+hello-74f46f9c5b-7k57b   1/1     Running   0          59s
+hello-74f46f9c5b-lqmd2   1/1     Running   0          59s
+hello-74f46f9c5b-ntx67   1/1     Running   0          59s
+postgres-0               1/1     Running   0          37s
+site-7579f6d4c8-frsfk    1/1     Running   0          2m33s
+site-7579f6d4c8-nmgj2    1/1     Running   0          2m35s
+site-7579f6d4c8-z4bfk    1/1     Running   0          2m33s
+whoami-8f4cfb89f-qr7r2   1/1     Running   0          109s
+whoami-8f4cfb89f-v2zd4   1/1     Running   0          109s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f app.yaml -f app-ingress.yaml
+configmap/tarefas-config created
+deployment.apps/tarefas created
+service/tarefas created
+ingress.networking.k8s.io/tarefas created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/tarefas --timeout=300s
+Waiting for deployment "tarefas" rollout to finish: 0 of 1 updated replicas are available...
+deployment "tarefas" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+hello-74f46f9c5b-7k57b     1/1     Running   0          65s
+hello-74f46f9c5b-lqmd2     1/1     Running   0          65s
+hello-74f46f9c5b-ntx67     1/1     Running   0          65s
+postgres-0                 1/1     Running   0          43s
+site-7579f6d4c8-frsfk      1/1     Running   0          2m39s
+site-7579f6d4c8-nmgj2      1/1     Running   0          2m41s
+site-7579f6d4c8-z4bfk      1/1     Running   0          2m39s
+tarefas-65f769dcf8-74qgg   1/1     Running   0          6s
+whoami-8f4cfb89f-qr7r2     1/1     Running   0          115s
+whoami-8f4cfb89f-v2zd4     1/1     Running   0          115s

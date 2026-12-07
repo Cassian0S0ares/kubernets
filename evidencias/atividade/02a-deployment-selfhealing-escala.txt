@@ -1,0 +1,53 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f deploy-site.yaml
+deployment.apps/site created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/site --timeout=200s
+Waiting for deployment "site" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "site" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "site" rollout to finish: 2 of 3 updated replicas are available...
+deployment "site" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get deployment,replicaset,pods
+NAME                   READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/site   3/3     3            3           7s
+
+NAME                              DESIRED   CURRENT   READY   AGE
+replicaset.apps/site-744f884f48   3         3         3       7s
+
+NAME                        READY   STATUS    RESTARTS   AGE
+pod/site-744f884f48-7lcjj   1/1     Running   0          7s
+pod/site-744f884f48-knf2w   1/1     Running   0          7s
+pod/site-744f884f48-nrb45   1/1     Running   0          7s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl delete $(kubectl get pods -l app=site -o name | head -1) --wait=false
+pod "site-744f884f48-7lcjj" deleted from atividade namespace
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 2
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods
+NAME                    READY   STATUS      RESTARTS   AGE
+site-744f884f48-7lcjj   0/1     Completed   0          10s
+site-744f884f48-knf2w   1/1     Running     0          10s
+site-744f884f48-krh6q   1/1     Running     0          3s
+site-744f884f48-nrb45   1/1     Running     0          10s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl scale deployment site --replicas=6
+deployment.apps/site scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 10
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS   AGE
+site-744f884f48-4snzx   1/1     Running   0          10s
+site-744f884f48-9zk9b   1/1     Running   0          10s
+site-744f884f48-bq6hm   1/1     Running   0          10s
+site-744f884f48-knf2w   1/1     Running   0          20s
+site-744f884f48-krh6q   1/1     Running   0          13s
+site-744f884f48-nrb45   1/1     Running   0          20s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl scale deployment site --replicas=3
+deployment.apps/site scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sed -i 's/replicas: 3/replicas: 4/' deploy-site.yaml
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f deploy-site.yaml
+deployment.apps/site configured
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 10
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods
+NAME                    READY   STATUS    RESTARTS   AGE
+site-744f884f48-4snzx   1/1     Running   0          20s
+site-744f884f48-krh6q   1/1     Running   0          23s
+site-744f884f48-nrb45   1/1     Running   0          30s
+site-744f884f48-spt9d   1/1     Running   0          10s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sed -i 's/replicas: 4/replicas: 3/' deploy-site.yaml
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f deploy-site.yaml
+deployment.apps/site configured

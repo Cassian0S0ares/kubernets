@@ -1,0 +1,92 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ cat ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: roteamento-atividade
+  namespace: atividade
+spec:
+  rules:
+  - host: site.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: site
+            port:
+              number: 80
+  - host: hello.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: hello
+            port:
+              number: 80
+  - host: whoami.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: whoami
+            port:
+              number: 80
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f ingress.yaml
+ingress.networking.k8s.io/roteamento-atividade created
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get svc
+NAME     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+hello    ClusterIP   10.43.124.116   <none>        80/TCP    33s
+site     ClusterIP   10.43.76.158    <none>        80/TCP    33s
+whoami   ClusterIP   10.43.40.158    <none>        80/TCP    32s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get ingress
+NAME                   CLASS     HOSTS                                 ADDRESS        PORTS   AGE
+roteamento-atividade   traefik   site.local,hello.local,whoami.local   192.168.15.8   80      8s
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -H "Host: site.local" http://localhost/ | head -5
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -H "Host: hello.local" http://localhost/
+Server address: 10.42.0.164:80
+Server name: hello-74f46f9c5b-wkj78
+Date: 07/Dec/2026:20:05:51 +0000
+URI: /
+Request ID: 36114ffe81fbbcdad6ae4d93451825f3
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -H "Host: hello.local" http://localhost/
+Server address: 10.42.0.159:80
+Server name: hello-74f46f9c5b-wnc6z
+Date: 07/Dec/2026:20:05:51 +0000
+URI: /
+Request ID: 0cb1e40ac89ecc6772c3e9d2d8fa64d4
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -H "Host: whoami.local" http://localhost/
+Hostname: whoami-8f4cfb89f-v2zd4
+IP: 127.0.0.1
+IP: ::1
+IP: 10.42.0.162
+IP: fe80::e83e:8bff:feef:952
+RemoteAddr: 10.42.0.9:55612
+GET / HTTP/1.1
+Host: whoami.local
+User-Agent: curl/8.5.0
+Accept: */*
+Accept-Encoding: gzip
+X-Forwarded-For: 10.42.0.8
+X-Forwarded-Host: whoami.local
+X-Forwarded-Port: 80
+X-Forwarded-Proto: http
+X-Forwarded-Server: traefik-587fc9b5d6-s2cdt
+X-Real-Ip: 10.42.0.8
+
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ curl -s -i http://localhost/ | head -5
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=UTF-8
+Date: Mon, 07 Dec 2026 20:05:51 GMT
+Link: <http://localhost/wp-json/>; rel="https://api.w.org/"
+Server: Apache/2.4.67 (Debian)

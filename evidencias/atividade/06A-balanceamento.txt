@@ -1,0 +1,27 @@
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl scale deployment tarefas --replicas=3
+deployment.apps/tarefas scaled
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl rollout status deployment/tarefas --timeout=300s
+Waiting for deployment "tarefas" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "tarefas" rollout to finish: 2 of 3 updated replicas are available...
+deployment "tarefas" successfully rolled out
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl get pods -o wide -l app=tarefas
+NAME                       READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+tarefas-65f769dcf8-74qgg   1/1     Running   0          22s   10.42.0.170   cranio-mcr-a520m-dxv3   <none>           <none>
+tarefas-65f769dcf8-8jhjt   1/1     Running   0          6s    10.42.0.172   cranio-mcr-a520m-dxv3   <none>           <none>
+tarefas-65f769dcf8-txrjw   1/1     Running   0          6s    10.42.0.171   cranio-mcr-a520m-dxv3   <none>           <none>
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sleep 8
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ for i in $(seq 1 9); do curl -s -H "$H" http://localhost/api/info; echo; done
+{"pod":"tarefas-65f769dcf8-txrjw","versao":"1.0","mensagem":"Ola, atividade do Cassiano!"}
+{"versao":"1.0","pod":"tarefas-65f769dcf8-74qgg","mensagem":"Ola, atividade do Cassiano!"}
+{"versao":"1.0","pod":"tarefas-65f769dcf8-8jhjt","mensagem":"Ola, atividade do Cassiano!"}
+{"versao":"1.0","pod":"tarefas-65f769dcf8-74qgg","mensagem":"Ola, atividade do Cassiano!"}
+{"versao":"1.0","pod":"tarefas-65f769dcf8-8jhjt","mensagem":"Ola, atividade do Cassiano!"}
+{"pod":"tarefas-65f769dcf8-txrjw","versao":"1.0","mensagem":"Ola, atividade do Cassiano!"}
+{"versao":"1.0","pod":"tarefas-65f769dcf8-8jhjt","mensagem":"Ola, atividade do Cassiano!"}
+{"pod":"tarefas-65f769dcf8-txrjw","versao":"1.0","mensagem":"Ola, atividade do Cassiano!"}
+{"versao":"1.0","pod":"tarefas-65f769dcf8-74qgg","mensagem":"Ola, atividade do Cassiano!"}
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ sed -i 's/replicas: 1/replicas: 3/' app.yaml
+cranio@cranio-MCR-A520M-DXV3:~/kubernets/atividade$ kubectl apply -f app.yaml
+configmap/tarefas-config unchanged
+deployment.apps/tarefas configured
+service/tarefas unchanged
